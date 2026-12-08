@@ -1,0 +1,126 @@
+{
+  "_license": "Transaction hex is public blockchain data. BIP-362 vectors are CC0-1.0 (see bip362_test_vectors.json).",
+  "_source_note": "Raw transactions fetched on 2026-12-08 from the blockstream.info and mempool.space Esplora APIs. Chain tip at fetch time: block 979,299. Address statistics below are a snapshot from that time and will change.",
+  "cases": [
+    {
+      "id": "M01",
+      "title": "Genesis coinbase output (P2PK, uncompressed key) and the P2PKH address of the same key",
+      "transactions": [
+        {
+          "txid": "4a5e1e4baab89f3a32518a88c31bc87f618f76673e2cc77ab2127b7afdeda33b",
+          "block_height": 0,
+          "hex": "01000000010000000000000000000000000000000000000000000000000000000000000000ffffffff4d04ffff001d0104455468652054696d65732030332f4a616e2f32303039204368616e63656c6c6f72206f6e206272696e6b206f66207365636f6e64206261696c6f757420666f722062616e6b73ffffffff0100f2052a01000000434104678afdb0fe5548271967f1a67130b7105cd6a828e03909a67962e0ea1f61deb649f6bc3f4cef38c4f35504e51ec112de5c384df7ba0b8d578a4c702b6bf11d5fac00000000"
+        }
+      ],
+      "outputs": [
+        {
+          "label": "genesis coinbase output 4a5e...a33b:0",
+          "script_pubkey": "4104678afdb0fe5548271967f1a67130b7105cd6a828e03909a67962e0ea1f61deb649f6bc3f4cef38c4f35504e51ec112de5c384df7ba0b8d578a4c702b6bf11d5fac",
+          "expected_level": "EXPOSED_AT_REST",
+          "basis": "structural: P2PK",
+          "status": "verified: script is P2PK; output unspent; the genesis coinbase is unspendable by consensus quirk"
+        },
+        {
+          "label": "P2PKH address of the genesis key, uncompressed form: 1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa",
+          "script_pubkey": "76a91462e907b15cbf27d5425399ebf6f0fb50ebb88f1888ac",
+          "expected_level": "EXPOSED_AT_REST",
+          "basis": "derived: HASH160 of the published uncompressed key equals this address's key hash",
+          "status": "verified: HASH160 computed locally; address snapshot: 83,755 funded outputs, 0 spent"
+        }
+      ],
+      "note": "The BIP-362 draft (Rationale, 'Beyond the spent output') uses this pair as its example. Explorers display the genesis P2PK output under the address 1A1z..., which is the P2PKH address of the same uncompressed key."
+    },
+    {
+      "id": "M02",
+      "title": "First person-to-person payment, block 170: spends the block 9 coinbase P2PK and pays change back to the same key",
+      "transactions": [
+        {
+          "txid": "0437cd7f8525ceed2324359c2d0ba26006d92d856a9c20fa0241106ee5a597c9",
+          "block_height": 9,
+          "hex": "01000000010000000000000000000000000000000000000000000000000000000000000000ffffffff0704ffff001d0134ffffffff0100f2052a0100000043410411db93e1dcdb8a016b49840f8c53bc1eb68a382e97b1482ecad7b148a6909a5cb2e0eaddfb84ccf9744464f82e160bfa9b8b64f9d4c03f999b8643f656b412a3ac00000000"
+        },
+        {
+          "txid": "f4184fc596403b9d638783cf57adfe4c75c605f6356fbc91338530e9831e9e16",
+          "block_height": 170,
+          "hex": "0100000001c997a5e56e104102fa209c6a852dd90660a20b2d9c352423edce25857fcd3704000000004847304402204e45e16932b8af514961a1d3a1a25fdf3f4f7732e9d624c6c61548ab5fb8cd410220181522ec8eca07de4860a4acdd12909d831cc56cbbac4622082221a8768d1d0901ffffffff0200ca9a3b00000000434104ae1a62fe09c5f51b13905f07f06b99a2f7159b2225f374cd378d71302fa28414e7aab37397f554a7df5f142c21c1b7303b8a0626f1baded5c72a704f7e6cd84cac00286bee0000000043410411db93e1dcdb8a016b49840f8c53bc1eb68a382e97b1482ecad7b148a6909a5cb2e0eaddfb84ccf9744464f82e160bfa9b8b64f9d4c03f999b8643f656b412a3ac00000000"
+        }
+      ],
+      "outputs": [
+        {
+          "label": "block 170 output 1 (40 BTC), P2PK to the same key as the spent block 9 coinbase",
+          "expected_level": "EXPOSED_AT_REST",
+          "basis": "structural: P2PK",
+          "status": "verified: output script equals the spent prevout script; output later spent at block 181"
+        },
+        {
+          "label": "block 170 output 0 (10 BTC), P2PK to a different key",
+          "expected_level": "EXPOSED_AT_REST",
+          "basis": "structural: P2PK",
+          "status": "verified: P2PK; output later spent at block 92,240"
+        }
+      ],
+      "note": "All early coinbase outputs are P2PK, so this shows reuse of a key across P2PK outputs, not the hash-address reuse case."
+    },
+    {
+      "id": "M03",
+      "title": "Reused P2WPKH address with change sent back to itself (recent mainnet)",
+      "transactions": [
+        {
+          "txid": "0fa1ae7ca0cce08abc006fd24f3335e395b6bbcc8860b4a44c42c57107d19f39",
+          "block_height": 979298,
+          "hex": "0200000000010168fac77043659c4360ce5e2e06d55e602650742853c85228eeb4cb0d1592ee660100000000ffffffff021d478c0100000000160014b9b9e752ee281bbd4e1264ac3b3447e2ea08470bbc5300000000000016001475bb5b101d9feb54b699d981ad4f42b83b95484f02483045022100e69746a0265ef28fd70eacf91e8ca4b915a5dc67d18a7b3390cb398d1274f73602200b37ff320d2e733a1fe993782b39f966c5bf99ae307c9a06eab82ec0829d5fc2012103c65f67f2f38ebac0e44e8f0be56f743997527a786787fe7c16bdb0f99c5a9b4f00000000",
+          "prevouts": [
+            {
+              "vin": 0,
+              "txid": "66ee92150dcbb4ee2852c85328745026605ed5062e5ece60439c654370c7fa68",
+              "vout": 1,
+              "script_pubkey": "0014b9b9e752ee281bbd4e1264ac3b3447e2ea08470b"
+            }
+          ]
+        }
+      ],
+      "outputs": [
+        {
+          "label": "output 0 of 0fa1ae7c (25,970,461 sat), P2WPKH, same script as the spent input",
+          "script_pubkey": "0014b9b9e752ee281bbd4e1264ac3b3447e2ea08470b",
+          "expected_level": "EXPOSED_AT_REST",
+          "basis": "own confirmed spend of this scriptPubKey published the key in the witness",
+          "status": "verified: unspent at tip 979,299"
+        },
+        {
+          "label": "output 1 of 0fa1ae7c, P2WPKH to a different script",
+          "expected_level_with_this_tx_only": "UNDETERMINED",
+          "basis": "no evidence about that script's own history or key",
+          "status": "the output was spent later in the same block 979,298"
+        }
+      ],
+      "address": "bc1qhxu7w5hw9qdm6nsjvjkrkdz8ut4qs3ctcvetmq",
+      "address_snapshot": {
+        "funded_txo_count": 157,
+        "spent_txo_count": 155,
+        "unspent_outputs_listed": 2
+      },
+      "note": "Two unspent outputs paying this script were listed at tip 979,299: 0fa1ae7c:0 and bb6fbfe4...b377:0 (block 947,336). Snapshot only."
+    },
+    {
+      "id": "M04",
+      "title": "Taproot activation block 709,632: a P2TR output",
+      "transactions": [
+        {
+          "txid": "777c998695de4b7ecec54c058c73b2cab71184cf1655840935cd9388923dc288",
+          "block_height": 709632,
+          "hex": "02000000000101fe9d111c806dbf9fa4f03869a42ff81972691b86db5c3ef89381456b4422d3be0000000000ffffffff023075000000000000225120667bdd93c7c029767fd516d2ea292624b938fefefa175ac9f1220cf508963ff30000000000000000116a0f676d20746170726f6f7420f09fa59502473044022001ce176bf7357e12a873b4e439d53eb02f1a642a043a6b7e9e5ae46d0d152f8c02204d603e93f49205624eb56c686fc759cc8d11000f4df76c24bda62d790f13d1ff012102e484e53bcce92e801a29454dae07812d6999bf1133aca94c8b03c65b56bdd08d00000000"
+        }
+      ],
+      "outputs": [
+        {
+          "label": "output 0, P2TR (30,000 sat), address bc1pveaamy78cq5hvl74zmfw52fxyjun3lh7lgt44j03ygx02zyk8lesgk06f6",
+          "script_pubkey": "5120667bdd93c7c029767fd516d2ea292624b938fefefa175ac9f1220cf508963ff3",
+          "expected_level": "EXPOSED_AT_REST",
+          "basis": "structural: 32-byte x-only output key in the scriptPubKey",
+          "status": "verified: spent at block 709,635 by 2eb8dbaa...b272 (script-path spend, witness has 4 items)"
+        }
+      ]
+    }
+  ]
+}

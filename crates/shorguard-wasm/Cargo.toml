@@ -1,0 +1,14 @@
+[package]
+name = "shorguard-wasm"
+description = "Browser (wasm-bindgen) bindings for shorguard (stub)."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+publish = false
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+shorguard = { workspace = true }

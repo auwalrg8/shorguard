@@ -1,0 +1,13 @@
+[package]
+name = "shorguard"
+description = "Classify Bitcoin outputs by public-key exposure using the draft BIP-362 levels (offline-first, no network access)."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+bitcoin = { workspace = true }
+hex = { workspace = true }
+serde = { workspace = true }
+thiserror = { workspace = true }
