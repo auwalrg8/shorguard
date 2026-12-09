@@ -1,0 +1,67 @@
+name: Release (build only)
+
+# Skeleton. Builds the `shorguard` CLI binary for each target on a `v*` tag and uploads the
+# binaries as workflow artifacts. It does not create a GitHub release and does not publish crates.
+#
+# TODO: publishing to crates.io needs a CARGO_REGISTRY_TOKEN secret and is intentionally not
+# wired up. Publishing stays a manual step until that is decided.
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  build:
+    name: build ${{ matrix.target }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: x86_64-unknown-linux-gnu
+            os: ubuntu-latest
+            exe: shorguard
+          - target: aarch64-unknown-linux-gnu
+            os: ubuntu-24.04-arm
+            exe: shorguard
+          - target: x86_64-apple-darwin
+            os: macos-latest
+            exe: shorguard
+          - target: aarch64-apple-darwin
+            os: macos-latest
+            exe: shorguard
+          - target: x86_64-pc-windows-msvc
+            os: windows-latest
+            exe: shorguard.exe
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # v1
+        with:
+          toolchain: stable
+          targets: ${{ matrix.target }}
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          key: ${{ matrix.target }}
+      - name: Build CLI
+        run: cargo build --release --locked -p shorguard-cli --target ${{ matrix.target }}
+      - name: Stage binary
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          cp "target/${{ matrix.target }}/release/${{ matrix.exe }}" dist/
+          cp LICENSE README.md dist/
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: shorguard-${{ github.ref_name }}-${{ matrix.target }}
+          path: dist/
+          if-no-files-found: error
