@@ -4,7 +4,11 @@ description = "Classify Bitcoin outputs by public-key exposure using the draft B
 version.workspace = true
 edition.workspace = true
 license.workspace = true
+repository.workspace = true
 rust-version.workspace = true
+readme = "../../README.md"
+keywords = ["bitcoin", "bip362", "exposure", "public-key", "quantum"]
+categories = ["cryptography::cryptocurrencies"]
 
 [dependencies]
 bitcoin = { workspace = true }
