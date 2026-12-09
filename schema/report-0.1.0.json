@@ -1,0 +1,136 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "shorguard/report-0.1.0.json",
+  "title": "Shorguard exposure report",
+  "description": "Report schema 0.1.0 (SPEC.md section 8). Levels follow the draft BIP-362 v0.8.0, which is not published.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version", "tool", "rules", "chain", "sources", "counted", "not_counted",
+    "outputs", "summary", "disclaimer"
+  ],
+  "properties": {
+    "schema_version": { "const": "0.1.0" },
+    "tool": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "version"],
+      "properties": {
+        "name": { "const": "shorguard" },
+        "version": { "type": "string" }
+      }
+    },
+    "rules": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["bip362_draft_version", "bip362_status"],
+      "properties": {
+        "bip362_draft_version": { "type": "string" },
+        "bip362_status": { "type": "string" }
+      }
+    },
+    "chain": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["network", "evaluated_height", "evaluated_block_hash"],
+      "properties": {
+        "network": { "enum": ["bitcoin", "testnet", "signet", "regtest"] },
+        "evaluated_height": { "type": ["integer", "null"], "minimum": 0 },
+        "evaluated_block_hash": { "type": ["string", "null"] }
+      }
+    },
+    "sources": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["kind", "description"],
+        "properties": {
+          "kind": { "enum": ["none", "raw_transactions", "evidence_file"] },
+          "description": { "type": "string" }
+        }
+      }
+    },
+    "counted": { "type": "array", "minItems": 1, "items": { "type": "string" } },
+    "not_counted": { "type": "array", "minItems": 1, "items": { "type": "string" } },
+    "outputs": { "type": "array", "items": { "$ref": "#/$defs/output" } },
+    "summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["by_level"],
+      "properties": {
+        "by_level": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["EXPOSED_AT_REST", "EXPOSED_ON_SPEND", "NOT_EXPOSED", "UNDETERMINED"],
+          "properties": {
+            "EXPOSED_AT_REST": { "$ref": "#/$defs/total" },
+            "EXPOSED_ON_SPEND": { "$ref": "#/$defs/total" },
+            "NOT_EXPOSED": { "$ref": "#/$defs/total" },
+            "UNDETERMINED": { "$ref": "#/$defs/total" }
+          }
+        }
+      }
+    },
+    "disclaimer": { "type": "string" }
+  },
+  "$defs": {
+    "level": { "enum": ["EXPOSED_AT_REST", "EXPOSED_ON_SPEND", "NOT_EXPOSED", "UNDETERMINED"] },
+    "total": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["count", "value_sat"],
+      "properties": {
+        "count": { "type": "integer", "minimum": 0 },
+        "value_sat": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "output": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "outpoint", "script_pubkey", "address", "output_type", "level", "action_key",
+        "reasons", "flags", "value_sat"
+      ],
+      "properties": {
+        "outpoint": {
+          "oneOf": [
+            { "type": "null" },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["txid", "vout"],
+              "properties": {
+                "txid": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+                "vout": { "type": "integer", "minimum": 0 }
+              }
+            }
+          ]
+        },
+        "script_pubkey": { "type": "string", "pattern": "^([0-9a-f]{2})*$" },
+        "address": { "type": ["string", "null"] },
+        "output_type": {
+          "enum": ["p2pk", "p2ms", "p2pkh", "p2sh", "p2wpkh", "p2wsh", "p2tr", "p2mr", "op_return", "unknown"]
+        },
+        "level": { "$ref": "#/$defs/level" },
+        "action_key": { "enum": ["MIGRATE", "SWEEP_WHEN_SPENDING", "NONE"] },
+        "reasons": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "structural_public_key", "own_spend", "derived_disclosure", "aggregate_spend_count",
+              "incomplete_history", "unrecognized_type", "published_key_index",
+              "invalid_public_key", "complete_history_not_disclosed"
+            ]
+          }
+        },
+        "flags": {
+          "type": "array",
+          "items": { "enum": ["p2mr_pre_activation"] }
+        },
+        "value_sat": { "type": ["integer", "null"], "minimum": 0 }
+      }
+    }
+  }
+}

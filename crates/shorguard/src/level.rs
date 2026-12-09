@@ -65,4 +65,10 @@ pub enum Reason {
     UnrecognizedType,
     /// A published-key index or exposure table was consulted.
     PublishedKeyIndex,
+    /// The output type carries public keys, but none of them is a valid secp256k1 point, so the
+    /// structural condition is not established (reference convention: `UNDETERMINED`).
+    InvalidPublicKey,
+    /// The derived condition was checked against every confirmed transaction and is not met.
+    /// This does not mean no disclosure happened off-chain (draft, "Out-of-Band Disclosure").
+    CompleteHistoryNotDisclosed,
 }

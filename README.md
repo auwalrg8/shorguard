@@ -15,9 +15,12 @@ it does not score risk. It reports what the confirmed chain shows, and it says w
 
 ## Status
 
-Phase 0. This folder has the design spec (`SPEC.md`), a kickoff prompt for Claude Code
-(`CLAUDE_CODE_KICKOFF.md`), test vectors (`vectors/`) and a Rust skeleton that compiles but does not
-classify anything yet. Nothing has been published to crates.io, pub.dev or GitHub.
+Phase 1 (offline classifier) is implemented in the core crate: output-type recognition, the
+structural and derived conditions, partial-history rules, evidence extraction from raw
+transactions, address and descriptor input, and the JSON report (`schema/report-0.1.0.json`).
+All BIP-362 draft test vectors and the mainnet cases in `vectors/` pass (`cargo test`). The CLI,
+WebAssembly and Dart crates are still stubs. Nothing has been published to crates.io, pub.dev or
+GitHub.
 
 ## Honest limits
 
