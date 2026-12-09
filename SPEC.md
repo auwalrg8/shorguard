@@ -176,7 +176,28 @@ The core has no network code. Sources are separate adapters that fill an `Eviden
 | Electrum server (self-hosted) | Yes | Script history | Own server needed. |
 | User-supplied files | Yes | Whatever the user exported | Trust the file. |
 
-Phase 1 supports only: no source (structural levels only) and user-supplied evidence files.
+Phase 1 supports only: no source (structural levels only), user-supplied evidence files, and raw
+transactions supplied by the caller.
+
+### 4.1 Evidence file format (phase 1)
+
+```json
+{
+  "description": "where this came from",
+  "published_keys": ["02..."],
+  "revealed_scripts": ["5221..."],
+  "revealed_leaves": [{ "version": 192, "script": "20...ac", "path": ["<32-byte hex>"] }],
+  "own_spend_counts": { "<scriptPubKey hex>": 3 },
+  "complete": false,
+  "bip360_active": false,
+  "evaluated_height": 979299,
+  "evaluated_block_hash": null
+}
+```
+
+Every field is optional. Unknown fields are rejected, so a misspelt field cannot silently drop
+evidence. `complete: true` is the file author's claim that the derived condition was checked
+against every confirmed transaction; the report lists it under `counted` as not verified.
 
 ## 6. Privacy model
 
@@ -194,8 +215,8 @@ Principle: **offline-first, and no address leaves the device by default.**
 
 ## 7. Public Rust API
 
-The skeleton in `crates/shorguard/src/` implements these types. Functions marked stub return
-`ShorguardError::NotImplemented`.
+Implemented in phase 1 in `crates/shorguard/src/`. Changes from the phase 0 skeleton are marked
+**[changed in phase 1]** with the reason.
 
 ```rust
 // Levels (level.rs)
@@ -205,21 +226,29 @@ impl ExposureLevel { pub fn action_key(self) -> ActionKey; }
 pub enum Reason {
     StructuralPublicKey, OwnSpend, DerivedDisclosure, AggregateSpendCount,
     IncompleteHistory, UnrecognizedType, PublishedKeyIndex,
+    InvalidPublicKey, CompleteHistoryNotDisclosed,   // [changed in phase 1] added, see below
 }
 
 // Output types (output_type.rs)
 pub enum OutputType { P2pk, P2ms, P2pkh, P2sh, P2wpkh, P2wsh, P2tr, P2mr, OpReturn, Unknown }
-impl OutputType { pub fn base_level(self) -> Option<ExposureLevel>; }
+impl OutputType { pub fn base_level(self) -> Option<ExposureLevel>;
+                  pub fn is_structural(self) -> bool; pub fn is_hash_committed(self) -> bool; }
 
 // Evidence (evidence.rs)
 pub struct ChainEvidence {
     pub published_keys: Vec<Vec<u8>>,
     pub revealed_scripts: Vec<Vec<u8>>,
-    pub revealed_leaves: Vec<Vec<u8>>,
+    pub revealed_leaves: Vec<RevealedLeaf>,          // [changed in phase 1] was Vec<Vec<u8>>
     pub own_spend_count: Option<u64>,
     pub complete: bool,
     pub bip360_active: bool,
 }
+impl ChainEvidence { pub fn extend_disclosures(&mut self, other: &ChainEvidence); }
+pub struct RevealedLeaf { pub version: u8, pub script: Vec<u8>, pub path: Vec<[u8; 32]> }
+impl RevealedLeaf { pub fn new(..) -> Result<Self, ShorguardError>; pub fn leaf_hashes(&self) -> Vec<[u8; 32]>; }
+pub struct EvidenceFile { /* see section 4.1 */ }
+impl EvidenceFile { pub fn from_json(json: &str) -> Result<Self, ShorguardError>;
+                    pub fn chain_evidence_for(&self, script_pubkey: &[u8]) -> ChainEvidence; }
 pub trait EvidenceProvider {
     type Error: std::error::Error + Send + Sync + 'static;
     fn evidence_for(&self, script_pubkey: &bitcoin::Script) -> Result<ChainEvidence, Self::Error>;
@@ -230,24 +259,61 @@ pub enum Network { Bitcoin, Testnet, Signet, Regtest }
 pub struct OutPoint { pub txid: String, pub vout: u32 }
 pub struct OutputRef { pub script_pubkey: Vec<u8>, pub outpoint: Option<OutPoint>,
                        pub value_sat: Option<u64>, pub derivation: Option<String> }
-pub fn address_to_script(address: &str, network: Network) -> Result<bitcoin::ScriptBuf, InputError>; // stub
-pub fn parse_raw_tx(tx_hex: &str) -> Result<bitcoin::Transaction, InputError>;                        // stub
+pub fn address_to_script(address: &str, network: Network) -> Result<bitcoin::ScriptBuf, InputError>;
+pub fn parse_raw_tx(tx_hex: &str) -> Result<bitcoin::Transaction, InputError>;
+pub fn derive_descriptor_outputs(input: &DescriptorInput, range: u32)
+    -> Result<Vec<OutputRef>, InputError>;                                       // [added in phase 1]
 
-// Classification (lib.rs)
-pub fn recognize_output_type(script_pubkey: &bitcoin::Script) -> OutputType;                          // stub
+// Classification (lib.rs, classify.rs, extract.rs)
+pub fn recognize_output_type(script_pubkey: &bitcoin::Script) -> OutputType;
 pub fn classify(script_pubkey: &bitcoin::Script, evidence: &ChainEvidence)
-    -> Result<(ExposureLevel, Vec<Reason>), ShorguardError>;                                          // stub
+    -> Result<(ExposureLevel, Vec<Reason>), ShorguardError>;
+pub fn classify_output(script_pubkey: &bitcoin::Script, evidence: &ChainEvidence)
+    -> Classification;                    // [added in phase 1] type, level, reasons and flags
+pub enum Flag { P2mrPreActivation }
+pub fn extract_evidence(tx: &bitcoin::Transaction, prevout_scripts: &[Option<bitcoin::ScriptBuf>],
+                        bip360_active: bool) -> Result<ChainEvidence, ShorguardError>;
 
 // Report (report.rs)
-pub struct ReportRequest { pub addresses: Vec<String>, pub descriptors: Vec<String>, pub raw_txs: Vec<String> }
-pub fn build_report(request: &ReportRequest) -> Result<Report, ShorguardError>;                       // stub
+pub struct ReportRequest {                         // [changed in phase 1]
+    pub network: Network,
+    pub addresses: Vec<String>,
+    pub descriptors: Vec<String>,
+    pub descriptor_range: Option<u32>,             // default 20 per chain
+    pub raw_txs: Vec<RawTxInput>,                  // was Vec<String>
+    pub evidence: Option<EvidenceFile>,
+}
+pub enum RawTxInput { Hex(String), WithPrevouts { hex: String, prevout_scripts: Vec<Option<String>> } }
+pub fn build_report(request: &ReportRequest) -> Result<Report, ShorguardError>;
 ```
+
+Reasons for the phase 1 changes:
+- `revealed_leaves` needs the leaf version and Merkle path. With bare bytes the P2MR root and
+  branch hashes of the derived condition cannot be computed. The JSON form
+  `{"version", "script", "path"}` is the one used by the BIP-362 test vectors.
+- `InvalidPublicKey`: a P2PK, bare multisig or P2TR output whose keys are all invalid points is
+  `UNDETERMINED` (reference convention); `UnrecognizedType` would be wrong for it.
+  `CompleteHistoryNotDisclosed`: the reason for `EXPOSED_ON_SPEND`. No skeleton reason fit.
+- `ReportRequest` needs a network, the user-supplied evidence file (the phase 1 source) and the
+  prevout scripts of raw transactions, which extraction needs to find revealed scripts and leaves.
+  In JSON a raw transaction can still be a bare hex string. Its `Debug` output redacts descriptors.
+- `OwnSpend` and `PublishedKeyIndex` are kept but not produced in phase 1: a disclosure found in
+  a supplied transaction is reported as `DerivedDisclosure`, whichever output's spend made it.
 
 Design choices:
 - `classify` is a pure function of `(script, evidence)`. It is deterministic and testable offline.
-- `bitcoin::Script` from the `bitcoin` crate (0.32) is the script type.
-- Evidence extraction from raw transactions is a separate function, added in phase 1:
-  `extract_evidence(tx, prevout_scripts, bip360_active) -> ChainEvidence`.
+- `bitcoin::Script` from the `bitcoin` crate (0.32) is the script type. Keys are validated with
+  libsecp256k1 (through `bitcoin`), including hybrid `06`/`07` parity checks.
+- Matching follows the BIP-362 reference implementation (`exposure_classification.py`, commit
+  `148e961804`) exactly, including its conventions where the draft leaves a choice open.
+- P2MR leaf exception: under current consensus no leaf can require a post-quantum signature, so
+  every revealed leaf discloses (draft, derived condition). The decision is made in one function,
+  `leaf_requires_post_quantum_signature`; when it cannot tell, the leaf is not used to disclose.
+- `extract_evidence` accepts `None` for a non-coinbase prevout ("unknown"): the input's pushed
+  and witness keys still count, but no script or leaf is attributed to it.
+- Descriptors use `miniscript` 13. A bare `xpub`/`ypub`/`zpub` (`tpub`/`upub`/`vpub` on test
+  networks) becomes `pkh`/`sh(wpkh)`/`wpkh` over `<0;1>/*` (SLIP-132 convention). Extended
+  private keys are refused, and error messages never echo the descriptor.
 
 ## 8. Output report format (JSON)
 
@@ -313,7 +379,10 @@ Rules for the report:
 - `NOT_EXPOSED` will appear in summaries with count 0 today, because no deployed type qualifies.
 - No seeds, private keys or xpubs are written to a report.
 
-JSON Schema: to be added in phase 1 as `schema/report-0.1.0.json`.
+JSON Schema: `schema/report-0.1.0.json` (added in phase 1). `reasons` may also contain
+`invalid_public_key` and `complete_history_not_disclosed`; `sources[].kind` is `none`,
+`raw_transactions` or `evidence_file`. `address` is filled in whenever the script has an address
+on the report's network.
 
 ## 9. Test vectors
 
