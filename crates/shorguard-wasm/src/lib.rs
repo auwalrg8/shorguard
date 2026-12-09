@@ -6,3 +6,8 @@
 pub fn classify_json(_request_json: &str) -> Result<String, String> {
     Err("shorguard-wasm: not implemented yet".to_string())
 }
+
+/// Version of the underlying core crate.
+pub fn core_version() -> String {
+    shorguard::VERSION.to_string()
+}
