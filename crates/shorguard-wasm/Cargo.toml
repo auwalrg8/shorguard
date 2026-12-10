@@ -4,7 +4,11 @@ description = "Browser (wasm-bindgen) bindings for shorguard (stub)."
 version.workspace = true
 edition.workspace = true
 license.workspace = true
+repository.workspace = true
 rust-version.workspace = true
+readme = "../../README.md"
+keywords = ["bitcoin", "bip362", "exposure", "wasm"]
+categories = ["wasm", "cryptography::cryptocurrencies"]
 publish = false
 
 [lib]

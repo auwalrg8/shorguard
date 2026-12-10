@@ -1,5 +1,7 @@
 # Shorguard
 
+[![CI](https://github.com/auwalrg8/shorguard/actions/workflows/ci.yml/badge.svg)](https://github.com/auwalrg8/shorguard/actions/workflows/ci.yml)
+
 Shorguard is an open-source toolkit that checks whether the public key protecting a Bitcoin output has
 already been published on the blockchain. It follows the four exposure levels of the draft BIP-362
 ("Output Public Key Exposure Classification"), which is not published or ratified yet.
@@ -19,8 +21,8 @@ Phase 1 (offline classifier) is implemented in the core crate: output-type recog
 structural and derived conditions, partial-history rules, evidence extraction from raw
 transactions, address and descriptor input, and the JSON report (`schema/report-0.1.0.json`).
 All BIP-362 draft test vectors and the mainnet cases in `vectors/` pass (`cargo test`). The CLI,
-WebAssembly and Dart crates are still stubs. Nothing has been published to crates.io, pub.dev or
-GitHub.
+WebAssembly and Dart crates are still stubs. The source is public on GitHub; nothing has been
+published to crates.io or pub.dev.
 
 ## Honest limits
 
