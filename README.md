@@ -9,6 +9,63 @@ already been published on the blockchain. It follows the four exposure levels of
 **Quantum computers cannot break Bitcoin today.** Shorguard does not make any coin "quantum-safe", and
 it does not score risk. It reports what the confirmed chain shows, and it says what it did not check.
 
+![How Shorguard works: inputs (addresses, descriptors or xpubs, raw transactions, UTXO set (planned), evidence file) go into the offline Rust core, which applies the draft BIP-362 rules and produces a JSON exposure report with one of four exposure levels. Delivery: Rust crate (built), CLI (stub), WebAssembly checker and Dart/Flutter package (planned).](docs/shorguard-how-it-works.png)
+
+## How it works
+
+```mermaid
+flowchart LR
+    subgraph IN["Inputs (public data only)"]
+        A1["Address list"]
+        A2["Descriptor / xpub<br/>(derived locally, never sent)"]
+        A3["Raw transactions (hex)"]
+        A4["UTXO set (planned)"]
+        A5["Evidence file (JSON)"]
+    end
+
+    ENGINE["Shorguard analysis engine<br/>Rust core crate, offline<br/>BIP-362 draft v0.8.0 rules"]
+
+    subgraph OUT["Outputs"]
+        R["Exposure report (JSON)<br/>schema/report-0.1.0.json"]
+        L["Four exposure levels<br/>EXPOSED_AT_REST<br/>EXPOSED_ON_SPEND<br/>NOT_EXPOSED<br/>UNDETERMINED"]
+    end
+
+    subgraph DEL["Delivery targets"]
+        D1["Rust crate shorguard (built)"]
+        D2["CLI (stub: --help / --version only)"]
+        D3["WASM in-browser checker (planned)"]
+        D4["Dart/Flutter package for wallets like Sabi (planned)"]
+    end
+
+    A1 & A2 & A3 & A4 & A5 --> ENGINE
+    ENGINE --> R
+    ENGINE --> L
+    OUT --> DEL
+```
+
+The levels are exposure levels, not a risk score. The draft does no risk scoring. Each output gets
+exactly one level, with the reason and a list of what was and was not checked.
+
+## Workspace layout
+
+```mermaid
+flowchart TD
+    ROOT["Cargo workspace (repo root)"]
+    ROOT --> CORE["crates/shorguard<br/>core library (built)"]
+    ROOT --> CLI["crates/shorguard-cli<br/>command-line tool (stub)"]
+    ROOT --> WASM["crates/shorguard-wasm<br/>browser bindings (stub)"]
+    ROOT --> DART["crates/shorguard-dart<br/>Flutter bindings (stub)"]
+    ROOT --> VEC["vectors/<br/>BIP-362 test vectors, mainnet cases"]
+    ROOT --> SCH["schema/<br/>report-0.1.0.json"]
+    ROOT --> GH[".github/workflows/<br/>CI and release"]
+    CLI --> CORE
+    WASM --> CORE
+    DART --> CORE
+```
+
+The graphic above is rendered from `docs/shorguard-how-it-works.html` (see the comment at the top of
+that file for the command).
+
 ## What it is
 
 - A Rust core crate, `shorguard`, with no network code. It is offline by default.
