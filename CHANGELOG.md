@@ -10,6 +10,8 @@ CLI v0.1.0.
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-10
+
 ### Added
 
 - GitHub Actions CI: rustfmt, clippy (`-D warnings`), `cargo test` on stable with a separate
@@ -83,3 +85,6 @@ Workspace version used for phase 0 and phase 1. Not tagged and not published.
 - Phase 0, project setup (`f6e6135`): SPEC.md, README, MIT license, the Rust workspace
   skeleton (core, CLI, WebAssembly and Dart crates), and the BIP-362 draft test vectors and
   mainnet cases in `vectors/` (CC0-1.0).
+
+[Unreleased]: https://github.com/auwalrg8/shorguard/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/auwalrg8/shorguard/releases/tag/v0.1.0

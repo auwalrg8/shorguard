@@ -1,4 +1,4 @@
-shorguard 0.0.1: public-key exposure report (offline)
+shorguard 0.1.0: public-key exposure report (offline)
 Rules: BIP-362 draft v0.8.0 (draft, not published (bitcoin/bips PR #2294))
 Network: bitcoin    Evaluated height: not given
 Source: raw_transactions (3 raw transaction(s) supplied by the caller, treated as confirmed
