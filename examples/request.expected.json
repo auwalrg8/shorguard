@@ -1,0 +1,155 @@
+{
+  "schema_version": "0.1.0",
+  "tool": {
+    "name": "shorguard",
+    "version": "0.0.1"
+  },
+  "rules": {
+    "bip362_draft_version": "0.8.0",
+    "bip362_status": "draft, not published (bitcoin/bips PR #2294)"
+  },
+  "chain": {
+    "network": "bitcoin",
+    "evaluated_height": null,
+    "evaluated_block_hash": null
+  },
+  "sources": [
+    {
+      "kind": "raw_transactions",
+      "description": "3 raw transaction(s) supplied by the caller, treated as confirmed best-chain data; prevout scripts known for 1 of 2 non-coinbase inputs"
+    }
+  ],
+  "counted": [
+    "output type of each scriptPubKey",
+    "public keys in the scriptPubKey itself (P2PK, bare multisig, P2TR)",
+    "public keys, revealed redeem/witness scripts and revealed leaves in the supplied raw transactions"
+  ],
+  "not_counted": [
+    "unconfirmed (mempool) transactions",
+    "stale blocks",
+    "spends on forks that share Bitcoin's history",
+    "extended public keys shared with third parties",
+    "key reuse on sidechains or other protocols",
+    "compromise or publication of keys by anyone holding them",
+    "an index of published keys (none consulted): P2PK and bare multisig outputs are often missing from address-indexed history",
+    "redeem/witness scripts and leaves revealed by inputs whose prevout script was not supplied",
+    "complete confirmed history: hash-committed outputs (P2PKH, P2WPKH, P2SH, P2WSH, P2MR) with no disclosure found are UNDETERMINED, not EXPOSED_ON_SPEND",
+    "spend history, unless a source that provides it was used"
+  ],
+  "outputs": [
+    {
+      "outpoint": null,
+      "script_pubkey": "76a91462e907b15cbf27d5425399ebf6f0fb50ebb88f1888ac",
+      "address": "1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa",
+      "output_type": "p2pkh",
+      "level": "EXPOSED_AT_REST",
+      "action_key": "MIGRATE",
+      "reasons": [
+        "derived_disclosure"
+      ],
+      "flags": [],
+      "value_sat": null
+    },
+    {
+      "outpoint": {
+        "txid": "4a5e1e4baab89f3a32518a88c31bc87f618f76673e2cc77ab2127b7afdeda33b",
+        "vout": 0
+      },
+      "script_pubkey": "4104678afdb0fe5548271967f1a67130b7105cd6a828e03909a67962e0ea1f61deb649f6bc3f4cef38c4f35504e51ec112de5c384df7ba0b8d578a4c702b6bf11d5fac",
+      "address": null,
+      "output_type": "p2pk",
+      "level": "EXPOSED_AT_REST",
+      "action_key": "MIGRATE",
+      "reasons": [
+        "structural_public_key"
+      ],
+      "flags": [],
+      "value_sat": 5000000000
+    },
+    {
+      "outpoint": {
+        "txid": "0fa1ae7ca0cce08abc006fd24f3335e395b6bbcc8860b4a44c42c57107d19f39",
+        "vout": 0
+      },
+      "script_pubkey": "0014b9b9e752ee281bbd4e1264ac3b3447e2ea08470b",
+      "address": "bc1qhxu7w5hw9qdm6nsjvjkrkdz8ut4qs3ctcvetmq",
+      "output_type": "p2wpkh",
+      "level": "EXPOSED_AT_REST",
+      "action_key": "MIGRATE",
+      "reasons": [
+        "derived_disclosure"
+      ],
+      "flags": [],
+      "value_sat": 25970461
+    },
+    {
+      "outpoint": {
+        "txid": "0fa1ae7ca0cce08abc006fd24f3335e395b6bbcc8860b4a44c42c57107d19f39",
+        "vout": 1
+      },
+      "script_pubkey": "001475bb5b101d9feb54b699d981ad4f42b83b95484f",
+      "address": "bc1qwka4kyqanl44fd5emxq66n6zhqae2jz0yrzh9w",
+      "output_type": "p2wpkh",
+      "level": "UNDETERMINED",
+      "action_key": "MIGRATE",
+      "reasons": [
+        "incomplete_history"
+      ],
+      "flags": [],
+      "value_sat": 21436
+    },
+    {
+      "outpoint": {
+        "txid": "777c998695de4b7ecec54c058c73b2cab71184cf1655840935cd9388923dc288",
+        "vout": 0
+      },
+      "script_pubkey": "5120667bdd93c7c029767fd516d2ea292624b938fefefa175ac9f1220cf508963ff3",
+      "address": "bc1pveaamy78cq5hvl74zmfw52fxyjun3lh7lgt44j03ygx02zyk8lesgk06f6",
+      "output_type": "p2tr",
+      "level": "EXPOSED_AT_REST",
+      "action_key": "MIGRATE",
+      "reasons": [
+        "structural_public_key"
+      ],
+      "flags": [],
+      "value_sat": 30000
+    },
+    {
+      "outpoint": {
+        "txid": "777c998695de4b7ecec54c058c73b2cab71184cf1655840935cd9388923dc288",
+        "vout": 1
+      },
+      "script_pubkey": "6a0f676d20746170726f6f7420f09fa595",
+      "address": null,
+      "output_type": "op_return",
+      "level": "UNDETERMINED",
+      "action_key": "MIGRATE",
+      "reasons": [
+        "unrecognized_type"
+      ],
+      "flags": [],
+      "value_sat": 0
+    }
+  ],
+  "summary": {
+    "by_level": {
+      "EXPOSED_AT_REST": {
+        "count": 4,
+        "value_sat": 5026000461
+      },
+      "EXPOSED_ON_SPEND": {
+        "count": 0,
+        "value_sat": 0
+      },
+      "NOT_EXPOSED": {
+        "count": 0,
+        "value_sat": 0
+      },
+      "UNDETERMINED": {
+        "count": 2,
+        "value_sat": 21436
+      }
+    }
+  },
+  "disclaimer": "Quantum computers cannot break Bitcoin today. Levels describe confirmed on-chain public-key exposure only and are not a risk score."
+}

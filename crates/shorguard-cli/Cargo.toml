@@ -1,6 +1,6 @@
 [package]
 name = "shorguard-cli"
-description = "Command-line front end for shorguard (stub)."
+description = "Command-line tool for shorguard: classify Bitcoin outputs by public-key exposure (draft BIP-362 levels), offline."
 version.workspace = true
 edition.workspace = true
 license.workspace = true
@@ -16,4 +16,10 @@ name = "shorguard"
 path = "src/main.rs"
 
 [dependencies]
+clap = { version = "4.6", default-features = false, features = ["std", "help", "usage", "error-context", "derive"] }
+serde = { workspace = true }
+serde_json = { workspace = true }
 shorguard = { workspace = true }
+
+[dev-dependencies]
+serde_json = { workspace = true }

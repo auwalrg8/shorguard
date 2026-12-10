@@ -1,0 +1,47 @@
+shorguard 0.0.1: public-key exposure report (offline)
+Rules: BIP-362 draft v0.8.0 (draft, not published (bitcoin/bips PR #2294))
+Network: bitcoin    Evaluated height: not given
+Source: none (structural classification only)
+
+Outputs: 3
+
+[1] 1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa
+    type:     p2pkh
+    level:    UNDETERMINED    action: MIGRATE
+    reason:   incomplete_history: spend history was not supplied, so a disclosure cannot be
+              ruled out
+
+[2] bc1qhxu7w5hw9qdm6nsjvjkrkdz8ut4qs3ctcvetmq
+    type:     p2wpkh
+    level:    UNDETERMINED    action: MIGRATE
+    reason:   incomplete_history: spend history was not supplied, so a disclosure cannot be
+              ruled out
+
+[3] bc1pveaamy78cq5hvl74zmfw52fxyjun3lh7lgt44j03ygx02zyk8lesgk06f6
+    type:     p2tr
+    level:    EXPOSED_AT_REST    action: MIGRATE
+    reason:   structural_public_key: the scriptPubKey itself contains a public key
+
+Summary by level:
+  EXPOSED_AT_REST      1
+  EXPOSED_ON_SPEND     0
+  NOT_EXPOSED          0  (the draft says no deployed output type qualifies)
+  UNDETERMINED         2
+
+What was counted:
+  - output type of each scriptPubKey
+  - public keys in the scriptPubKey itself (P2PK, bare multisig, P2TR)
+What was not counted:
+  - unconfirmed (mempool) transactions
+  - stale blocks
+  - spends on forks that share Bitcoin's history
+  - extended public keys shared with third parties
+  - key reuse on sidechains or other protocols
+  - compromise or publication of keys by anyone holding them
+  - an index of published keys (none consulted): P2PK and bare multisig outputs are often
+    missing from address-indexed history
+  - complete confirmed history: hash-committed outputs (P2PKH, P2WPKH, P2SH, P2WSH, P2MR) with
+    no disclosure found are UNDETERMINED, not EXPOSED_ON_SPEND
+  - spend history, unless a source that provides it was used
+
+Exposure levels, not a risk score. Quantum computers cannot break Bitcoin today.

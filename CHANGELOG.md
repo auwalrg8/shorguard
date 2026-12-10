@@ -18,8 +18,40 @@ CLI v0.1.0.
 - Release workflow skeleton for `v*` tags: builds the CLI binary for Linux (x86_64, aarch64),
   macOS (x86_64, aarch64) and Windows (x86_64) and uploads them as workflow artifacts. It does
   not publish to crates.io.
-- CLI: `shorguard --help` and `shorguard --version`. Other arguments still print the stub
-  message and exit with status 2.
+- CLI `shorguard check` (crate `shorguard-cli`, binary `shorguard`), built on the phase 1 core.
+  Offline: no network code and no network crates.
+  - Inputs, detected automatically: addresses, output descriptors, extended public keys
+    (xpub/ypub/zpub, tpub/upub/vpub) and raw transaction hex as arguments; `--file` and standard
+    input (`-`, or no input when stdin is not a terminal) with either a text list (one input per
+    line, blank lines and `#` comments ignored) or the core's `ReportRequest` JSON (addresses,
+    descriptors, descriptor range, raw transactions with optional prevout scripts, evidence).
+  - Options: `--network <bitcoin|testnet|signet|regtest>`, `--evidence <PATH>` (user-supplied
+    evidence file), `--range <N>` (descriptor derivation range, default 20 per chain), `--json`.
+    Conflicting settings between flags and a JSON request are an error.
+  - Text report: tool version, BIP-362 draft version and status, one block per output (outpoint,
+    address or script, type, value, level, action key, reasons, flags), a count per level, what
+    was and was not counted, and "Exposure levels, not a risk score. Quantum computers cannot
+    break Bitcoin today." Colour only when stdout is a terminal (and `NO_COLOR` is not set).
+  - `--json` prints exactly the core report (`schema/report-0.1.0.json`) on stdout; errors go to
+    stderr.
+  - Exit codes: 0 nothing exposed (all outputs `NOT_EXPOSED` or no outputs; since no deployed
+    output type is `NOT_EXPOSED`, in practice only when there are no outputs), 1 at least one
+    output `EXPOSED_AT_REST` or `EXPOSED_ON_SPEND`, 3 none exposed but at least one
+    `UNDETERMINED`, 2 usage or input error.
+  - UTXO sets, Bitcoin Core `dumptxoutset` snapshots, `txid:vout` lookups and network sources
+    give a "not supported yet" error with exit code 2.
+  - Error messages name inputs by position, never by content; private keys are refused by the
+    core.
+  - New dependency: `clap` 4 (default features off), which builds on the MSRV 1.85.
+- CLI tests (`crates/shorguard-cli/tests/`): every input mode, `--evidence`, `--network`,
+  `--range`, `--json` output equal to the core report and valid against the schema, each exit
+  code, unsupported inputs, private-key refusal, `--help` and `--version`, using the mainnet cases
+  from `vectors/`.
+- `examples/`: public sample inputs (address list, `ReportRequest` JSON with mainnet raw
+  transactions, a descriptor over the BIP 32 test vector xpub, an evidence file) with the CLI's
+  expected text and JSON output. A test re-runs them so they cannot go stale.
+- README: Usage section with real CLI output, exit-code table and CLI limits; CLI marked as
+  built in the diagrams and in `docs/shorguard-how-it-works.png` (regenerated).
 - `shorguard-wasm`: `core_version()` stub, matching `shorguard-dart`.
 - Crate metadata (repository, keywords, categories, readme) for all crates.
 - This changelog and a CI badge in the README.
