@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<!--
+  Source for docs/shorguard-how-it-works.png (1600x900). Regenerate from the repo root with:
+    google-chrome --headless --disable-gpu --hide-scrollbars --window-size=1600,900 \
+      --screenshot=docs/shorguard-how-it-works.png docs/shorguard-how-it-works.html
+  Keep the content in step with the "How it works" diagram in README.md.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>How Shorguard works</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1600px; height: 900px; overflow: hidden; }
+  body {
+    background: #0d1117;
+    color: #e6edf3;
+    font-family: "DejaVu Sans", "Liberation Sans", Arial, sans-serif;
+    padding: 40px 48px 32px;
+    display: flex; flex-direction: column;
+  }
+  header h1 { font-size: 54px; font-weight: 700; letter-spacing: -0.5px; }
+  header h1 span { color: #f7931a; }
+  header p { font-size: 26px; color: #9da7b3; margin-top: 8px; }
+
+  .flow {
+    flex: 1; display: grid;
+    grid-template-columns: 340px 46px 350px 46px 330px 46px 346px;
+    grid-template-rows: auto auto; align-content: center;
+    column-gap: 0; row-gap: 14px; align-items: center; margin-top: 34px;
+  }
+  .col { display: flex; flex-direction: column; gap: 12px; }
+  .flow h2 {
+    align-self: end; font-size: 21px; text-transform: uppercase; letter-spacing: 1.5px;
+    color: #9da7b3;
+  }
+  .box {
+    background: #161b22; border: 2px solid #30363d; border-radius: 12px;
+    padding: 13px 18px; font-size: 25px; line-height: 1.25;
+  }
+  .meta { margin-top: 6px; font-size: 19px; color: #9da7b3; }
+  .meta .tag { margin-left: 0; margin-right: 8px; vertical-align: 1px; }
+  .box small { display: block; font-size: 19px; color: #9da7b3; margin-top: 3px; }
+  .engine {
+    background: #1b2433; border: 3px solid #f7931a; border-radius: 16px;
+    padding: 26px 22px; text-align: center;
+  }
+  .engine .t { font-size: 36px; font-weight: 700; line-height: 1.2; }
+  .engine .s { font-size: 23px; color: #c9d1d9; margin-top: 18px; line-height: 1.5; }
+  .levels { font-family: "DejaVu Sans Mono", "Liberation Mono", monospace; font-size: 21px; line-height: 1.6; }
+  .levels div::before { content: "\25CF  "; color: #f7931a; }
+  .arrow { display: flex; justify-content: center; }
+  .arrow svg { width: 52px; height: 40px; }
+
+  .tag {
+    display: inline-block; font-size: 15px; font-weight: 700; letter-spacing: 0.5px;
+    padding: 3px 9px; border-radius: 999px; margin-left: 8px; vertical-align: 3px;
+  }
+  .built { background: #1f6f3f; color: #d7ffe4; }
+  .stub { background: #6b4a00; color: #ffe8b0; }
+  .planned { background: #30363d; color: #c9d1d9; }
+  .dim { border-style: dashed; color: #c9d1d9; }
+
+  footer {
+    font-size: 22px; color: #9da7b3; line-height: 1.45;
+    border-top: 1px solid #30363d; padding-top: 14px; margin-top: 18px;
+  }
+  footer b { color: #e6edf3; }
+</style>
+</head>
+<body>
+  <header>
+    <h1><span>Shorguard</span>: how it works</h1>
+    <p>Has the public key protecting a Bitcoin output already been published on the confirmed chain?</p>
+  </header>
+
+  <div class="flow">
+    <h2>Inputs (public data)</h2>
+    <div></div>
+    <h2>Analysis engine</h2>
+    <div></div>
+    <h2>Outputs</h2>
+    <div></div>
+    <h2>Delivery</h2>
+    <div class="col">
+      <div class="box">Address list</div>
+      <div class="box">Descriptor / xpub<small>derived locally, never sent</small></div>
+      <div class="box">Raw transactions (hex)</div>
+      <div class="box dim">UTXO set <span class="tag planned">PLANNED</span></div>
+      <div class="box">Evidence file (JSON)</div>
+    </div>
+
+    <div class="arrow"><svg viewBox="0 0 52 40"><path d="M2 20 H38" stroke="#8b949e" stroke-width="5"/><path d="M34 8 L50 20 L34 32 Z" fill="#8b949e"/></svg></div>
+
+    <div class="col">
+      <div class="engine">
+        <div class="t">Shorguard<br>Rust core</div>
+        <div class="s">Offline, no network code<br>Draft BIP-362 v0.8.0<br>Structural and derived<br>conditions<br>Partial-history rules</div>
+      </div>
+    </div>
+
+    <div class="arrow"><svg viewBox="0 0 52 40"><path d="M2 20 H38" stroke="#8b949e" stroke-width="5"/><path d="M34 8 L50 20 L34 32 Z" fill="#8b949e"/></svg></div>
+
+    <div class="col">
+      <div class="box">Exposure report (JSON)<small>schema/report-0.1.0.json</small></div>
+      <div class="box">Four exposure levels
+        <div class="levels" style="margin-top:6px">
+          <div>EXPOSED_AT_REST</div>
+          <div>EXPOSED_ON_SPEND</div>
+          <div>NOT_EXPOSED</div>
+          <div>UNDETERMINED</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="arrow"><svg viewBox="0 0 52 40"><path d="M2 20 H38" stroke="#8b949e" stroke-width="5"/><path d="M34 8 L50 20 L34 32 Z" fill="#8b949e"/></svg></div>
+
+    <div class="col">
+      <div class="box">Rust crate <code>shorguard</code><div class="meta"><span class="tag built">BUILT</span>offline core library</div></div>
+      <div class="box dim">Command-line tool<div class="meta"><span class="tag stub">STUB</span>--help / --version only</div></div>
+      <div class="box dim">WebAssembly checker<div class="meta"><span class="tag planned">PLANNED</span>runs in the browser</div></div>
+      <div class="box dim">Dart/Flutter package<div class="meta"><span class="tag planned">PLANNED</span>for wallets like Sabi</div></div>
+    </div>
+  </div>
+
+  <footer>
+    <b>Exposure levels, not a risk score.</b> Quantum computers cannot break Bitcoin today.
+    BIP-362 is a draft; its rules may change.
+  </footer>
+</body>
+</html>
