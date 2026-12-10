@@ -120,7 +120,7 @@ key, which was published in block 0, so the P2PKH address of that key is `EXPOSE
 
 ```text
 $ shorguard check --evidence examples/evidence.json 1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa
-shorguard 0.0.1: public-key exposure report (offline)
+shorguard 0.1.0: public-key exposure report (offline)
 Rules: BIP-362 draft v0.8.0 (draft, not published (bitcoin/bips PR #2294))
 Network: bitcoin    Evaluated height: 979299
 Source: evidence_file (example: the genesis coinbase public key, published in block 0 (public

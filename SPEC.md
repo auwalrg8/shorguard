@@ -322,7 +322,7 @@ Schema version `0.1.0`. Field names are stable within a major schema version.
 ```json
 {
   "schema_version": "0.1.0",
-  "tool": { "name": "shorguard", "version": "0.0.1" },
+  "tool": { "name": "shorguard", "version": "0.1.0" },
   "rules": {
     "bip362_draft_version": "0.8.0",
     "bip362_status": "draft, not published (bitcoin/bips PR #2294)"

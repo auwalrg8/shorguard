@@ -1,0 +1,30 @@
+name: Publish (crates.io)
+
+# Manual publish of the core `shorguard` crate to crates.io. Only `shorguard` is published;
+# shorguard-cli, shorguard-wasm and shorguard-dart are `publish = false`.
+# Requires the CARGO_REGISTRY_TOKEN repository secret.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  publish:
+    name: cargo publish shorguard
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # v1
+        with:
+          toolchain: stable
+      - name: cargo publish
+        run: cargo publish -p shorguard --locked
+        env:
+          CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}
