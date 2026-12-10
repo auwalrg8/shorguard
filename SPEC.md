@@ -471,10 +471,10 @@ derives the needed public keys itself and passes only public scripts or public k
 | --- | --- | --- | --- |
 | Dart / Flutter | `crates/shorguard-dart` | flutter_rust_bridge 2.x (2.13.0 on crates.io at time of writing) | Functions take and return JSON strings: `classify_json(request_json) -> report_json`. Keeps the bridge surface tiny and stable. |
 | Browser | `crates/shorguard-wasm` | wasm-bindgen (0.2.130 on crates.io at time of writing) | Same JSON-in / JSON-out functions. All work happens in the browser. No fetch. |
-| CLI | `crates/shorguard-cli` | plain argument parsing or `clap` | `shorguard classify --address ... --evidence file.json --json` |
+| CLI | `crates/shorguard-cli` | `clap` 4 (built) | `shorguard check [INPUT]... [--file PATH] [--evidence file.json] [--json]`; builds a `ReportRequest` and prints the report. See README "Usage". |
 
 Why JSON at the boundary: it avoids mirroring every Rust type in Dart and JS, and the report schema is
-the contract. Bindings are stubs in the skeleton.
+the contract. The WebAssembly and Dart bindings are still stubs.
 
 ## 12. Phase plan (week counts are estimates for focused solo work)
 
