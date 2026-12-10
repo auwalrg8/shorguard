@@ -1,0 +1,308 @@
+{
+  "section": 3,
+  "title": "Which coins are exposed, and how keys get exposed",
+  "file": "vo-03-which-coins-are-exposed-and-how-keys-get.mp3",
+  "text": "Some coins show their public key from day one. The oldest kind, pay-to-public-key, and Taproot. Others hide it behind a hash. Spending reveals it. Use the same address again, and the coins there are exposed. In November, Glassnode estimated that 35.4 percent of all bitcoin sat in outputs with exposed public keys. Most of it came from address reuse.",
+  "lines": [
+    "Some coins show their public key from day one.",
+    "The oldest kind, pay-to-public-key, and Taproot.",
+    "Others hide it behind a hash.",
+    "Spending reveals it.",
+    "Use the same address again, and the coins there are exposed.",
+    "In November, Glassnode estimated that 35.4 percent of all bitcoin sat in outputs with exposed public keys.",
+    "Most of it came from address reuse."
+  ],
+  "duration": 29.64,
+  "words": [
+    {
+      "text": "Some",
+      "start": 0.103,
+      "end": 0.392
+    },
+    {
+      "text": "coins",
+      "start": 0.471,
+      "end": 0.839
+    },
+    {
+      "text": "show",
+      "start": 0.853,
+      "end": 1.037
+    },
+    {
+      "text": "their",
+      "start": 1.116,
+      "end": 1.261
+    },
+    {
+      "text": "public",
+      "start": 1.339,
+      "end": 1.642
+    },
+    {
+      "text": "key",
+      "start": 1.734,
+      "end": 1.866
+    },
+    {
+      "text": "from",
+      "start": 1.905,
+      "end": 2.129
+    },
+    {
+      "text": "day",
+      "start": 2.195,
+      "end": 2.287
+    },
+    {
+      "text": "one",
+      "start": 2.366,
+      "end": 2.576
+    },
+    {
+      "text": "The",
+      "start": 3.618,
+      "end": 3.803
+    },
+    {
+      "text": "oldest",
+      "start": 3.868,
+      "end": 4.289
+    },
+    {
+      "text": "kind",
+      "start": 4.355,
+      "end": 4.684
+    },
+    {
+      "text": "pay-to-public-key",
+      "start": 5.092,
+      "end": 6.026
+    },
+    {
+      "text": "and",
+      "start": 6.342,
+      "end": 6.487
+    },
+    {
+      "text": "Taproot",
+      "start": 6.539,
+      "end": 7.026
+    },
+    {
+      "text": "Others",
+      "start": 8.053,
+      "end": 8.46
+    },
+    {
+      "text": "hide",
+      "start": 8.474,
+      "end": 8.776
+    },
+    {
+      "text": "it",
+      "start": 8.789,
+      "end": 8.921
+    },
+    {
+      "text": "behind",
+      "start": 8.974,
+      "end": 9.342
+    },
+    {
+      "text": "a",
+      "start": 9.355,
+      "end": 9.421
+    },
+    {
+      "text": "hash",
+      "start": 9.447,
+      "end": 9.816
+    },
+    {
+      "text": "Spending",
+      "start": 10.842,
+      "end": 11.395
+    },
+    {
+      "text": "reveals",
+      "start": 11.447,
+      "end": 11.921
+    },
+    {
+      "text": "it",
+      "start": 11.921,
+      "end": 12.105
+    },
+    {
+      "text": "Use",
+      "start": 13.171,
+      "end": 13.434
+    },
+    {
+      "text": "the",
+      "start": 13.487,
+      "end": 13.579
+    },
+    {
+      "text": "same",
+      "start": 13.618,
+      "end": 13.868
+    },
+    {
+      "text": "address",
+      "start": 13.908,
+      "end": 14.316
+    },
+    {
+      "text": "again",
+      "start": 14.316,
+      "end": 14.684
+    },
+    {
+      "text": "and",
+      "start": 15.0,
+      "end": 15.118
+    },
+    {
+      "text": "the",
+      "start": 15.171,
+      "end": 15.224
+    },
+    {
+      "text": "coins",
+      "start": 15.303,
+      "end": 15.645
+    },
+    {
+      "text": "there",
+      "start": 15.697,
+      "end": 15.79
+    },
+    {
+      "text": "are",
+      "start": 15.803,
+      "end": 15.947
+    },
+    {
+      "text": "exposed",
+      "start": 15.987,
+      "end": 16.605
+    },
+    {
+      "text": "In",
+      "start": 17.632,
+      "end": 17.776
+    },
+    {
+      "text": "November",
+      "start": 17.789,
+      "end": 18.342
+    },
+    {
+      "text": "Glassnode",
+      "start": 18.803,
+      "end": 19.316
+    },
+    {
+      "text": "estimated",
+      "start": 19.382,
+      "end": 20.026
+    },
+    {
+      "text": "that",
+      "start": 20.092,
+      "end": 20.25
+    },
+    {
+      "text": "35.4 percent",
+      "start": 20.303,
+      "end": 21.921
+    },
+    {
+      "text": "of",
+      "start": 21.974,
+      "end": 22.132
+    },
+    {
+      "text": "all",
+      "start": 22.197,
+      "end": 22.342
+    },
+    {
+      "text": "bitcoin",
+      "start": 22.447,
+      "end": 22.842
+    },
+    {
+      "text": "sat",
+      "start": 22.882,
+      "end": 23.197
+    },
+    {
+      "text": "in",
+      "start": 23.25,
+      "end": 23.382
+    },
+    {
+      "text": "outputs",
+      "start": 23.447,
+      "end": 24.026
+    },
+    {
+      "text": "with",
+      "start": 24.079,
+      "end": 24.237
+    },
+    {
+      "text": "exposed",
+      "start": 24.263,
+      "end": 24.763
+    },
+    {
+      "text": "public",
+      "start": 24.829,
+      "end": 25.132
+    },
+    {
+      "text": "keys",
+      "start": 25.25,
+      "end": 25.553
+    },
+    {
+      "text": "Most",
+      "start": 26.539,
+      "end": 26.816
+    },
+    {
+      "text": "of",
+      "start": 26.868,
+      "end": 27.0
+    },
+    {
+      "text": "it",
+      "start": 27.013,
+      "end": 27.158
+    },
+    {
+      "text": "came",
+      "start": 27.224,
+      "end": 27.421
+    },
+    {
+      "text": "from",
+      "start": 27.447,
+      "end": 27.684
+    },
+    {
+      "text": "address",
+      "start": 27.724,
+      "end": 28.184
+    },
+    {
+      "text": "reuse",
+      "start": 28.237,
+      "end": 28.645
+    }
+  ]
+}

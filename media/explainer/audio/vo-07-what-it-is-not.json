@@ -1,0 +1,83 @@
+{
+  "section": 7,
+  "title": "What it is not",
+  "file": "vo-07-what-it-is-not.mp3",
+  "text": "Shorguard doesn't move or hold your coins. It never asks for your private key.",
+  "lines": [
+    "Shorguard doesn't move or hold your coins.",
+    "It never asks for your private key."
+  ],
+  "duration": 6.168,
+  "words": [
+    {
+      "text": "Shorguard",
+      "start": 0.103,
+      "end": 0.576
+    },
+    {
+      "text": "doesn't",
+      "start": 0.642,
+      "end": 0.971
+    },
+    {
+      "text": "move",
+      "start": 0.997,
+      "end": 1.261
+    },
+    {
+      "text": "or",
+      "start": 1.261,
+      "end": 1.339
+    },
+    {
+      "text": "hold",
+      "start": 1.366,
+      "end": 1.629
+    },
+    {
+      "text": "your",
+      "start": 1.668,
+      "end": 1.761
+    },
+    {
+      "text": "coins",
+      "start": 1.826,
+      "end": 2.366
+    },
+    {
+      "text": "It",
+      "start": 3.329,
+      "end": 3.474
+    },
+    {
+      "text": "never",
+      "start": 3.526,
+      "end": 3.842
+    },
+    {
+      "text": "asks",
+      "start": 3.921,
+      "end": 4.21
+    },
+    {
+      "text": "for",
+      "start": 4.25,
+      "end": 4.382
+    },
+    {
+      "text": "your",
+      "start": 4.421,
+      "end": 4.5
+    },
+    {
+      "text": "private",
+      "start": 4.566,
+      "end": 4.961
+    },
+    {
+      "text": "key",
+      "start": 5.039,
+      "end": 5.171
+    }
+  ]
+}

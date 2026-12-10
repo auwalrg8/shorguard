@@ -1,0 +1,63 @@
+{
+  "section": 8,
+  "title": "Close",
+  "file": "vo-08-close.mp3",
+  "text": "Find it at github.com/auwalrg8/shorguard. From the makers of Sabi Wallet.",
+  "lines": [
+    "Find it at github.com/auwalrg8/shorguard.",
+    "From the makers of Sabi Wallet."
+  ],
+  "duration": 8.52,
+  "words": [
+    {
+      "text": "Find",
+      "start": 0.103,
+      "end": 0.458
+    },
+    {
+      "text": "it",
+      "start": 0.471,
+      "end": 0.629
+    },
+    {
+      "text": "at",
+      "start": 0.642,
+      "end": 0.813
+    },
+    {
+      "text": "github.com/auwalrg8/shorguard.",
+      "start": 0.892,
+      "end": 4.603
+    },
+    {
+      "text": "From",
+      "start": 5.618,
+      "end": 5.868
+    },
+    {
+      "text": "the",
+      "start": 5.961,
+      "end": 6.039
+    },
+    {
+      "text": "makers",
+      "start": 6.066,
+      "end": 6.526
+    },
+    {
+      "text": "of",
+      "start": 6.526,
+      "end": 6.645
+    },
+    {
+      "text": "Sabi",
+      "start": 6.684,
+      "end": 6.987
+    },
+    {
+      "text": "Wallet",
+      "start": 7.039,
+      "end": 7.434
+    }
+  ]
+}

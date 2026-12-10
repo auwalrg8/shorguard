@@ -1,0 +1,236 @@
+{
+  "section": 6,
+  "title": "What to do",
+  "file": "vo-06-what-to-do.mp3",
+  "text": "If your key is already public, move the coins to a fresh address you've never spent from. That hides the key again. It doesn't make them quantum-safe. No quantum-safe address type is live yet. When one is, that's where coins can go for good.",
+  "lines": [
+    "If your key is already public, move the coins to a fresh address you've never spent from.",
+    "That hides the key again.",
+    "It doesn't make them quantum-safe.",
+    "No quantum-safe address type is live yet.",
+    "When one is, that's where coins can go for good."
+  ],
+  "duration": 18.792,
+  "words": [
+    {
+      "text": "If",
+      "start": 0.103,
+      "end": 0.339
+    },
+    {
+      "text": "your",
+      "start": 0.366,
+      "end": 0.458
+    },
+    {
+      "text": "key",
+      "start": 0.55,
+      "end": 0.734
+    },
+    {
+      "text": "is",
+      "start": 0.734,
+      "end": 0.866
+    },
+    {
+      "text": "already",
+      "start": 0.892,
+      "end": 1.221
+    },
+    {
+      "text": "public",
+      "start": 1.3,
+      "end": 1.734
+    },
+    {
+      "text": "move",
+      "start": 2.024,
+      "end": 2.247
+    },
+    {
+      "text": "the",
+      "start": 2.313,
+      "end": 2.392
+    },
+    {
+      "text": "coins",
+      "start": 2.471,
+      "end": 2.813
+    },
+    {
+      "text": "to",
+      "start": 2.853,
+      "end": 2.945
+    },
+    {
+      "text": "a",
+      "start": 2.958,
+      "end": 3.024
+    },
+    {
+      "text": "fresh",
+      "start": 3.037,
+      "end": 3.405
+    },
+    {
+      "text": "address",
+      "start": 3.458,
+      "end": 3.918
+    },
+    {
+      "text": "you've",
+      "start": 3.945,
+      "end": 4.09
+    },
+    {
+      "text": "never",
+      "start": 4.116,
+      "end": 4.432
+    },
+    {
+      "text": "spent",
+      "start": 4.524,
+      "end": 4.774
+    },
+    {
+      "text": "from",
+      "start": 4.787,
+      "end": 5.024
+    },
+    {
+      "text": "That",
+      "start": 6.0,
+      "end": 6.303
+    },
+    {
+      "text": "hides",
+      "start": 6.329,
+      "end": 6.737
+    },
+    {
+      "text": "the",
+      "start": 6.776,
+      "end": 6.842
+    },
+    {
+      "text": "key",
+      "start": 6.921,
+      "end": 7.066
+    },
+    {
+      "text": "again",
+      "start": 7.079,
+      "end": 7.434
+    },
+    {
+      "text": "It",
+      "start": 8.434,
+      "end": 8.566
+    },
+    {
+      "text": "doesn't",
+      "start": 8.632,
+      "end": 8.974
+    },
+    {
+      "text": "make",
+      "start": 8.974,
+      "end": 9.145
+    },
+    {
+      "text": "them",
+      "start": 9.237,
+      "end": 9.434
+    },
+    {
+      "text": "quantum-safe",
+      "start": 9.487,
+      "end": 10.303
+    },
+    {
+      "text": "No",
+      "start": 11.224,
+      "end": 11.474
+    },
+    {
+      "text": "quantum-safe",
+      "start": 11.553,
+      "end": 12.276
+    },
+    {
+      "text": "address",
+      "start": 12.303,
+      "end": 12.71
+    },
+    {
+      "text": "type",
+      "start": 12.75,
+      "end": 12.961
+    },
+    {
+      "text": "is",
+      "start": 13.0,
+      "end": 13.132
+    },
+    {
+      "text": "live",
+      "start": 13.184,
+      "end": 13.408
+    },
+    {
+      "text": "yet",
+      "start": 13.447,
+      "end": 13.671
+    },
+    {
+      "text": "When",
+      "start": 14.776,
+      "end": 15.0
+    },
+    {
+      "text": "one",
+      "start": 15.053,
+      "end": 15.263
+    },
+    {
+      "text": "is",
+      "start": 15.289,
+      "end": 15.592
+    },
+    {
+      "text": "that's",
+      "start": 15.961,
+      "end": 16.197
+    },
+    {
+      "text": "where",
+      "start": 16.237,
+      "end": 16.395
+    },
+    {
+      "text": "coins",
+      "start": 16.474,
+      "end": 16.868
+    },
+    {
+      "text": "can",
+      "start": 16.921,
+      "end": 17.079
+    },
+    {
+      "text": "go",
+      "start": 17.132,
+      "end": 17.237
+    },
+    {
+      "text": "for",
+      "start": 17.263,
+      "end": 17.447
+    },
+    {
+      "text": "good",
+      "start": 17.526,
+      "end": 17.724
+    }
+  ]
+}

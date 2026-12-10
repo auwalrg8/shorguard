@@ -1,1 +1,11 @@
 target/
+
+# Explainer video (media/explainer): renders, dependencies and generated audio.
+# Re-create them with the steps in media/explainer/README.md.
+node_modules/
+__pycache__/
+media/explainer/out/
+media/explainer/audio/*.mp3
+media/explainer/audio/*.wav
+media/explainer/video/public/
+media/explainer/video/src/generated/

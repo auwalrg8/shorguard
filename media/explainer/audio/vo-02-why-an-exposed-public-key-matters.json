@@ -1,0 +1,138 @@
+{
+  "section": 2,
+  "title": "Why an exposed public key matters",
+  "file": "vo-02-why-an-exposed-public-key-matters.mp3",
+  "text": "A big enough quantum computer, using Shor's algorithm, could find a private key from its public key. But it needs to see the public key.",
+  "lines": [
+    "A big enough quantum computer, using Shor's algorithm, could find a private key from its public key.",
+    "But it needs to see the public key."
+  ],
+  "duration": 9.984,
+  "words": [
+    {
+      "text": "A",
+      "start": 0.102,
+      "end": 0.181
+    },
+    {
+      "text": "big",
+      "start": 0.26,
+      "end": 0.418
+    },
+    {
+      "text": "enough",
+      "start": 0.431,
+      "end": 0.76
+    },
+    {
+      "text": "quantum",
+      "start": 0.799,
+      "end": 1.194
+    },
+    {
+      "text": "computer",
+      "start": 1.234,
+      "end": 1.786
+    },
+    {
+      "text": "using",
+      "start": 2.194,
+      "end": 2.51
+    },
+    {
+      "text": "Shor's",
+      "start": 2.549,
+      "end": 2.852
+    },
+    {
+      "text": "algorithm",
+      "start": 2.918,
+      "end": 3.589
+    },
+    {
+      "text": "could",
+      "start": 3.891,
+      "end": 4.036
+    },
+    {
+      "text": "find",
+      "start": 4.062,
+      "end": 4.339
+    },
+    {
+      "text": "a",
+      "start": 4.339,
+      "end": 4.405
+    },
+    {
+      "text": "private",
+      "start": 4.484,
+      "end": 4.852
+    },
+    {
+      "text": "key",
+      "start": 4.918,
+      "end": 5.036
+    },
+    {
+      "text": "from",
+      "start": 5.076,
+      "end": 5.299
+    },
+    {
+      "text": "its",
+      "start": 5.299,
+      "end": 5.47
+    },
+    {
+      "text": "public",
+      "start": 5.536,
+      "end": 5.826
+    },
+    {
+      "text": "key",
+      "start": 5.931,
+      "end": 6.076
+    },
+    {
+      "text": "But",
+      "start": 7.079,
+      "end": 7.355
+    },
+    {
+      "text": "it",
+      "start": 7.368,
+      "end": 7.5
+    },
+    {
+      "text": "needs",
+      "start": 7.539,
+      "end": 7.855
+    },
+    {
+      "text": "to",
+      "start": 7.908,
+      "end": 8.013
+    },
+    {
+      "text": "see",
+      "start": 8.053,
+      "end": 8.21
+    },
+    {
+      "text": "the",
+      "start": 8.289,
+      "end": 8.368
+    },
+    {
+      "text": "public",
+      "start": 8.447,
+      "end": 8.763
+    },
+    {
+      "text": "key",
+      "start": 8.842,
+      "end": 8.987
+    }
+  ]
+}

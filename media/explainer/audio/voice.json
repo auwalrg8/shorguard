@@ -1,0 +1,63 @@
+{
+  "voice": "en-NG-EzinneNeural",
+  "rate": "-5%",
+  "sections": [
+    {
+      "section": 1,
+      "title": "Hook: picking up from the reference",
+      "file": "vo-01-hook-picking-up-from-the-reference.mp3",
+      "duration": 10.896,
+      "timings": "vo-01-hook-picking-up-from-the-reference.json"
+    },
+    {
+      "section": 2,
+      "title": "Why an exposed public key matters",
+      "file": "vo-02-why-an-exposed-public-key-matters.mp3",
+      "duration": 9.984,
+      "timings": "vo-02-why-an-exposed-public-key-matters.json"
+    },
+    {
+      "section": 3,
+      "title": "Which coins are exposed, and how keys get exposed",
+      "file": "vo-03-which-coins-are-exposed-and-how-keys-get.mp3",
+      "duration": 29.64,
+      "timings": "vo-03-which-coins-are-exposed-and-how-keys-get.json"
+    },
+    {
+      "section": 4,
+      "title": "What Shorguard is",
+      "file": "vo-04-what-shorguard-is.mp3",
+      "duration": 18.528,
+      "timings": "vo-04-what-shorguard-is.json"
+    },
+    {
+      "section": 5,
+      "title": "How it works, in four steps",
+      "file": "vo-05-how-it-works-in-four-steps.mp3",
+      "duration": 28.392,
+      "timings": "vo-05-how-it-works-in-four-steps.json"
+    },
+    {
+      "section": 6,
+      "title": "What to do",
+      "file": "vo-06-what-to-do.mp3",
+      "duration": 18.792,
+      "timings": "vo-06-what-to-do.json"
+    },
+    {
+      "section": 7,
+      "title": "What it is not",
+      "file": "vo-07-what-it-is-not.mp3",
+      "duration": 6.168,
+      "timings": "vo-07-what-it-is-not.json"
+    },
+    {
+      "section": 8,
+      "title": "Close",
+      "file": "vo-08-close.mp3",
+      "duration": 8.52,
+      "timings": "vo-08-close.json"
+    }
+  ],
+  "total_duration": 130.92
+}

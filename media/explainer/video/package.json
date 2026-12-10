@@ -1,0 +1,29 @@
+{
+  "name": "shorguard-explainer",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Shorguard explainer video (Remotion)",
+  "scripts": {
+    "assets": "node scripts/sync-assets.mjs",
+    "studio": "npm run assets && remotion studio",
+    "sheet": "npm run assets && remotion still ContactSheet ../out/contact-sheet.png",
+    "preview": "npm run assets && remotion render PreviewScenes1to4 ../out/preview-scenes-01-04.mp4",
+    "render": "npm run assets && remotion render Explainer ../out/shorguard-explainer.mp4",
+    "render:square": "npm run assets && remotion render ExplainerSquare ../out/shorguard-explainer-square.mp4",
+    "typecheck": "npm run assets && tsc --noEmit"
+  },
+  "dependencies": {
+    "@fontsource/inter": "^5.3.1",
+    "@fontsource/jetbrains-mono": "^5.3.1",
+    "@remotion/cli": "4.0.549",
+    "@remotion/fonts": "4.0.549",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "remotion": "4.0.549"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "typescript": "^5.9.3"
+  }
+}

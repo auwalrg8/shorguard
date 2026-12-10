@@ -1,0 +1,308 @@
+{
+  "section": 5,
+  "title": "How it works, in four steps",
+  "file": "vo-05-how-it-works-in-four-steps.mp3",
+  "text": "Here's how it works. One. It reads what kind of output it is. Two. It looks for a public key in the output itself. Three. It checks whether the key was published earlier, like by a past spend. Four. It writes a report with one of four levels. When it can't tell, it says undetermined. It never guesses.",
+  "lines": [
+    "Here's how it works.",
+    "One. It reads what kind of output it is.",
+    "Two. It looks for a public key in the output itself.",
+    "Three. It checks whether the key was published earlier, like by a past spend.",
+    "Four. It writes a report with one of four levels.",
+    "When it can't tell, it says undetermined.",
+    "It never guesses."
+  ],
+  "duration": 28.392,
+  "words": [
+    {
+      "text": "Here's",
+      "start": 0.102,
+      "end": 0.47
+    },
+    {
+      "text": "how",
+      "start": 0.497,
+      "end": 0.747
+    },
+    {
+      "text": "it",
+      "start": 0.786,
+      "end": 0.957
+    },
+    {
+      "text": "works",
+      "start": 0.997,
+      "end": 1.365
+    },
+    {
+      "text": "One",
+      "start": 2.367,
+      "end": 2.657
+    },
+    {
+      "text": "It",
+      "start": 3.697,
+      "end": 3.934
+    },
+    {
+      "text": "reads",
+      "start": 3.947,
+      "end": 4.25
+    },
+    {
+      "text": "what",
+      "start": 4.289,
+      "end": 4.526
+    },
+    {
+      "text": "kind",
+      "start": 4.592,
+      "end": 4.789
+    },
+    {
+      "text": "of",
+      "start": 4.789,
+      "end": 4.934
+    },
+    {
+      "text": "output",
+      "start": 4.987,
+      "end": 5.434
+    },
+    {
+      "text": "it",
+      "start": 5.447,
+      "end": 5.645
+    },
+    {
+      "text": "is",
+      "start": 5.645,
+      "end": 5.947
+    },
+    {
+      "text": "Two",
+      "start": 6.921,
+      "end": 7.145
+    },
+    {
+      "text": "It",
+      "start": 8.105,
+      "end": 8.303
+    },
+    {
+      "text": "looks",
+      "start": 8.329,
+      "end": 8.632
+    },
+    {
+      "text": "for",
+      "start": 8.658,
+      "end": 8.776
+    },
+    {
+      "text": "a",
+      "start": 8.829,
+      "end": 8.882
+    },
+    {
+      "text": "public",
+      "start": 8.961,
+      "end": 9.276
+    },
+    {
+      "text": "key",
+      "start": 9.355,
+      "end": 9.526
+    },
+    {
+      "text": "in",
+      "start": 9.618,
+      "end": 9.724
+    },
+    {
+      "text": "the",
+      "start": 9.789,
+      "end": 9.855
+    },
+    {
+      "text": "output",
+      "start": 9.934,
+      "end": 10.408
+    },
+    {
+      "text": "itself",
+      "start": 10.408,
+      "end": 11.0
+    },
+    {
+      "text": "Three",
+      "start": 11.933,
+      "end": 12.236
+    },
+    {
+      "text": "It",
+      "start": 13.158,
+      "end": 13.329
+    },
+    {
+      "text": "checks",
+      "start": 13.355,
+      "end": 13.671
+    },
+    {
+      "text": "whether",
+      "start": 13.697,
+      "end": 13.961
+    },
+    {
+      "text": "the",
+      "start": 14.013,
+      "end": 14.066
+    },
+    {
+      "text": "key",
+      "start": 14.158,
+      "end": 14.303
+    },
+    {
+      "text": "was",
+      "start": 14.355,
+      "end": 14.566
+    },
+    {
+      "text": "published",
+      "start": 14.632,
+      "end": 15.013
+    },
+    {
+      "text": "earlier",
+      "start": 15.105,
+      "end": 15.5
+    },
+    {
+      "text": "like",
+      "start": 15.842,
+      "end": 16.053
+    },
+    {
+      "text": "by",
+      "start": 16.145,
+      "end": 16.276
+    },
+    {
+      "text": "a",
+      "start": 16.276,
+      "end": 16.355
+    },
+    {
+      "text": "past",
+      "start": 16.434,
+      "end": 16.684
+    },
+    {
+      "text": "spend",
+      "start": 16.776,
+      "end": 17.105
+    },
+    {
+      "text": "Four",
+      "start": 18.091,
+      "end": 18.367
+    },
+    {
+      "text": "It",
+      "start": 19.303,
+      "end": 19.526
+    },
+    {
+      "text": "writes",
+      "start": 19.553,
+      "end": 19.895
+    },
+    {
+      "text": "a",
+      "start": 19.934,
+      "end": 20.013
+    },
+    {
+      "text": "report",
+      "start": 20.053,
+      "end": 20.46
+    },
+    {
+      "text": "with",
+      "start": 20.5,
+      "end": 20.697
+    },
+    {
+      "text": "one",
+      "start": 20.724,
+      "end": 20.908
+    },
+    {
+      "text": "of",
+      "start": 20.934,
+      "end": 21.053
+    },
+    {
+      "text": "four",
+      "start": 21.053,
+      "end": 21.237
+    },
+    {
+      "text": "levels",
+      "start": 21.263,
+      "end": 21.816
+    },
+    {
+      "text": "When",
+      "start": 22.789,
+      "end": 23.013
+    },
+    {
+      "text": "it",
+      "start": 23.026,
+      "end": 23.184
+    },
+    {
+      "text": "can't",
+      "start": 23.25,
+      "end": 23.487
+    },
+    {
+      "text": "tell",
+      "start": 23.539,
+      "end": 23.868
+    },
+    {
+      "text": "it",
+      "start": 24.158,
+      "end": 24.263
+    },
+    {
+      "text": "says",
+      "start": 24.289,
+      "end": 24.579
+    },
+    {
+      "text": "undetermined",
+      "start": 24.632,
+      "end": 25.368
+    },
+    {
+      "text": "It",
+      "start": 26.355,
+      "end": 26.486
+    },
+    {
+      "text": "never",
+      "start": 26.526,
+      "end": 26.828
+    },
+    {
+      "text": "guesses",
+      "start": 26.894,
+      "end": 27.407
+    }
+  ]
+}
