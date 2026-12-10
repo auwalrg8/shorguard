@@ -1,0 +1,9 @@
+# Mainnet addresses from vectors/mainnet_cases.json (public data).
+# One address, descriptor, extended public key or raw transaction hex per line.
+
+# M01b: P2PKH address of the genesis public key (uncompressed form).
+1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa
+# M03: reused P2WPKH address.
+bc1qhxu7w5hw9qdm6nsjvjkrkdz8ut4qs3ctcvetmq
+# M04: P2TR output from the Taproot activation block 709,632.
+bc1pveaamy78cq5hvl74zmfw52fxyjun3lh7lgt44j03ygx02zyk8lesgk06f6

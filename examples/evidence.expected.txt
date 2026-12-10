@@ -1,0 +1,39 @@
+shorguard 0.0.1: public-key exposure report (offline)
+Rules: BIP-362 draft v0.8.0 (draft, not published (bitcoin/bips PR #2294))
+Network: bitcoin    Evaluated height: 979299
+Source: evidence_file (example: the genesis coinbase public key, published in block 0 (public
+  data))
+
+Outputs: 1
+
+[1] 1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa
+    type:     p2pkh
+    level:    EXPOSED_AT_REST    action: MIGRATE
+    reason:   derived_disclosure: a public key, script or leaf published in the supplied data
+              matches this output's hash
+
+Summary by level:
+  EXPOSED_AT_REST      1
+  EXPOSED_ON_SPEND     0
+  NOT_EXPOSED          0  (the draft says no deployed output type qualifies)
+  UNDETERMINED         0
+
+What was counted:
+  - output type of each scriptPubKey
+  - public keys in the scriptPubKey itself (P2PK, bare multisig, P2TR)
+  - published keys, revealed scripts and revealed leaves listed in the evidence file (not
+    verified by shorguard)
+What was not counted:
+  - unconfirmed (mempool) transactions
+  - stale blocks
+  - spends on forks that share Bitcoin's history
+  - extended public keys shared with third parties
+  - key reuse on sidechains or other protocols
+  - compromise or publication of keys by anyone holding them
+  - an index of published keys (none consulted): P2PK and bare multisig outputs are often
+    missing from address-indexed history
+  - complete confirmed history: hash-committed outputs (P2PKH, P2WPKH, P2SH, P2WSH, P2MR) with
+    no disclosure found are UNDETERMINED, not EXPOSED_ON_SPEND
+  - spend history, unless a source that provides it was used
+
+Exposure levels, not a risk score. Quantum computers cannot break Bitcoin today.
