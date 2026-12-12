@@ -92,7 +92,7 @@ Phase 2 bindings (0.2.0):
 | Part | State |
 | --- | --- |
 | `shorguard-wasm`: `classify_json`, `core_version`, `request_from_text` via wasm-bindgen | Built. Tested natively; CI checks and builds it for `wasm32-unknown-unknown`. |
-| `web/` offline checker page | Built. Build it with `web/build.sh`; see [`web/README.md`](web/README.md). Not hosted anywhere. |
+| `web/` offline checker page | Built. Deployed to GitHub Pages at <https://auwalrg8.github.io/shorguard/> on each push to `main`; see [`web/README.md`](web/README.md). |
 | `dart/` Flutter plugin (Rust side `dart/rust`): `classifyJson`, `coreVersion` (flutter_rust_bridge 2.13.0) | Built. Dart bindings generated and tested with `flutter test` against the native library on Windows; CI runs them on Linux. Not yet built into an Android or iOS app. See [`dart/README.md`](dart/README.md). |
 | UTXO set input, published-key index | Planned. |
 
@@ -227,6 +227,9 @@ keys, scripts and leaves they reveal are used as evidence. `evidence` has the sh
 
 `web/` is a static page that runs the core as WebAssembly. Paste addresses, descriptors or
 xpubs, raw transaction hex, or a JSON request; it shows each output's level and the JSON report.
+
+Open it at <https://auwalrg8.github.io/shorguard/>. The workflow `.github/workflows/pages.yml` builds it from `main`. To run
+it yourself instead:
 
 ```sh
 rustup target add wasm32-unknown-unknown

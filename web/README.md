@@ -5,6 +5,12 @@ A static page that runs the shorguard core in the browser through WebAssembly
 hex, or a JSON request, and it shows the draft BIP-362 exposure level of each output and the JSON
 report (`schema/report-0.1.0.json`).
 
+Hosted copy: <https://auwalrg8.github.io/shorguard/>. `.github/workflows/pages.yml` builds the module and deploys
+`index.html`, `app.js`, `style.css`, `theme.js` and `pkg/` on each push to `main` that changes the
+page or the crates it uses. The host sees the visitor's IP address when the page is downloaded,
+like any website; what you paste or open stays in the tab. For no host at all, build and serve it
+locally as below.
+
 ## Offline
 
 - All classification and descriptor derivation happen inside the WebAssembly module, in the tab.

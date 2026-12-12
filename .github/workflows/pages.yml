@@ -1,0 +1,80 @@
+name: Web checker (GitHub Pages)
+
+# Builds the WebAssembly module and deploys the offline checker in web/ to GitHub Pages.
+# Only the files the page loads are published: index.html, app.js, style.css, theme.js and the
+# wasm-bindgen output. The page makes no network requests after it loads.
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "web/**"
+      - "crates/shorguard/**"
+      - "crates/shorguard-wasm/**"
+      - "Cargo.toml"
+      - "Cargo.lock"
+      - ".github/workflows/pages.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# One deployment at a time; a newer push replaces a queued one but never cancels a running one.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  build:
+    name: build site
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # v1
+        with:
+          toolchain: stable
+          targets: wasm32-unknown-unknown
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+      # wasm-bindgen-cli must match the wasm-bindgen crate version in Cargo.lock.
+      - name: Install wasm-bindgen-cli
+        run: |
+          set -euo pipefail
+          version="$(grep -A1 '^name = "wasm-bindgen"$' Cargo.lock | sed -n 's/^version = "\(.*\)"$/\1/p')"
+          echo "wasm-bindgen $version"
+          if ! wasm-bindgen --version 2>/dev/null | grep -qx "wasm-bindgen $version"; then
+            cargo install wasm-bindgen-cli --version "$version" --locked
+          fi
+      # secp256k1-sys compiles C for wasm32 with clang, which ubuntu-latest provides.
+      - name: Build web/pkg
+        run: sh web/build.sh
+      - name: Assemble site
+        run: |
+          set -euo pipefail
+          mkdir -p _site/pkg
+          cp web/index.html web/app.js web/style.css web/theme.js _site/
+          cp web/pkg/shorguard_wasm.js web/pkg/shorguard_wasm_bg.wasm _site/pkg/
+          find _site -type f | sort
+      - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: _site
+
+  deploy:
+    name: deploy
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
