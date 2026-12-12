@@ -15,7 +15,13 @@ publish = false
 crate-type = ["cdylib", "staticlib", "rlib"]
 
 [dependencies]
+# Must equal the codegen version that produced src/frb_generated.rs and dart/lib/src/rust.
+flutter_rust_bridge = "=2.13.0"
 shorguard = { workspace = true }
 
 [dev-dependencies]
 serde_json = { workspace = true }
+
+[lints.rust]
+# flutter_rust_bridge's macros check this cfg; codegen sets it while expanding the crate.
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(frb_expand)'] }

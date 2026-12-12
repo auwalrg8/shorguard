@@ -482,11 +482,13 @@ Status (phase 2):
   `request_from_text(text, network, descriptor_range)`, which turns pasted lines into a request
   with the CLI's detection rules. Errors are thrown as strings. The crate uses no browser API.
   `web/` holds a static offline checker page built on it.
-- Dart / Flutter: the Rust side is built (`api::classify_json`, `api::core_version`;
-  `flutter_rust_bridge.yaml` with `rust_input: crate::api`). The Dart code is not generated yet.
-  When the generated `frb_generated` module is added, the crate-level `forbid(unsafe_code)` has to
-  become `deny(unsafe_code)` with an `allow` on that module only, because the generated FFI code
-  uses `unsafe` and `#[no_mangle]`.
+- Dart / Flutter: built. `crates/shorguard-dart` exposes `api::classify_json` and
+  `api::core_version`; flutter_rust_bridge 2.13.0 generated `src/frb_generated.rs` and the Dart
+  API in `dart/lib/src/rust/`. `dart/` is a Flutter FFI plugin (package `shorguard`) that builds
+  the crate with cargokit; apps depend on it from git, since a pub.dev archive could not contain
+  the crate. The generated FFI code uses `unsafe` and `#[no_mangle]`, so the crate root has
+  `deny(unsafe_code)` with an `allow` on `frb_generated` only, and `api.rs` keeps
+  `forbid(unsafe_code)`.
 
 ## 12. Phase plan (week counts are estimates for focused solo work)
 

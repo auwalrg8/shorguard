@@ -53,6 +53,7 @@ button {
   border: 1px solid var(--border); background: var(--panel); color: var(--fg);
 }
 button#check { background: var(--fg); color: var(--bg); border-color: var(--fg); font-weight: 600; }
+h2 button { font-size: 0.875rem; font-weight: 400; padding: 0.25rem 0.75rem; }
 button:disabled { opacity: 0.6; cursor: progress; }
 details { margin: 0.75rem 0; }
 summary { cursor: pointer; }
@@ -64,10 +65,10 @@ summary { cursor: pointer; }
 .level { background: var(--panel); border-radius: 8px; padding: 0.75rem 1rem; border-left: 4px solid; }
 .level strong { display: block; font-size: 1.5rem; }
 .level span { font-size: 0.8rem; color: var(--muted); }
-.EXPOSED_AT_REST { border-color: var(--rest); }
-.EXPOSED_ON_SPEND { border-color: var(--spend); }
-.NOT_EXPOSED { border-color: var(--not); }
-.UNDETERMINED { border-color: var(--undet); }
+.level.EXPOSED_AT_REST { border-color: var(--rest); }
+.level.EXPOSED_ON_SPEND { border-color: var(--spend); }
+.level.NOT_EXPOSED { border-color: var(--not); }
+.level.UNDETERMINED { border-color: var(--undet); }
 .scroll { overflow-x: auto; }
 table { border-collapse: collapse; width: 100%; font-size: 0.875rem; }
 th, td { text-align: left; padding: 0.4rem 0.5rem; border-bottom: 1px solid var(--border); vertical-align: top; }

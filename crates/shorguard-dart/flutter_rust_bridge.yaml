@@ -1,8 +1,0 @@
-# flutter_rust_bridge 2.x codegen configuration for the shorguard Dart bindings.
-# Run `flutter_rust_bridge_codegen generate` from this directory (crates/shorguard-dart), or point
-# the app's own config at this crate (see README.md here).
-rust_input: crate::api
-rust_root: .
-# Dart output, relative to this file. Change it to a path inside the Flutter app or package that
-# should own the generated bindings.
-dart_output: ../../dart/lib/src/rust

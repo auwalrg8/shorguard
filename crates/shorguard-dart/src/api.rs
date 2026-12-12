@@ -5,6 +5,7 @@
 //! contract, so no Rust type has to be mirrored in Dart. Both functions are offline and pure.
 //! The bridge runs them off the Dart UI isolate and returns a `Future`; an `Err` is thrown in
 //! Dart as an exception that carries the message.
+#![forbid(unsafe_code)]
 
 /// Classify a report request given as JSON and return the report as pretty JSON.
 ///
