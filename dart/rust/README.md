@@ -43,6 +43,6 @@ networking feature or crate is enabled.
 ## Tests
 
 ```sh
-cargo test -p shorguard-dart       # the Rust functions
-cargo build --release -p shorguard-dart && (cd dart && flutter test)   # through the Dart bindings
+cargo test -p shorguard_dart       # the Rust functions
+cargo build --release -p shorguard_dart && (cd dart && flutter test)   # through the Dart bindings
 ```

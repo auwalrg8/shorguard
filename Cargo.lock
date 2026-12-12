@@ -841,21 +841,21 @@ dependencies = [
 ]
 
 [[package]]
-name = "shorguard-dart"
-version = "0.2.0"
-dependencies = [
- "flutter_rust_bridge",
- "serde_json",
- "shorguard",
-]
-
-[[package]]
 name = "shorguard-wasm"
 version = "0.2.0"
 dependencies = [
  "serde_json",
  "shorguard",
  "wasm-bindgen",
+]
+
+[[package]]
+name = "shorguard_dart"
+version = "0.2.0"
+dependencies = [
+ "flutter_rust_bridge",
+ "serde_json",
+ "shorguard",
 ]
 
 [[package]]

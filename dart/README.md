@@ -69,7 +69,7 @@ message never echoes descriptors or extended keys. Private keys are refused.
 
 ```sh
 # from the repository root
-cargo build --release -p shorguard-dart
+cargo build --release -p shorguard_dart
 cd dart
 flutter pub get
 flutter analyze
