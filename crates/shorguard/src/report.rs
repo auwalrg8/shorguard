@@ -85,6 +85,29 @@ pub struct ReportRequest {
     pub evidence: Option<EvidenceFile>,
 }
 
+impl ReportRequest {
+    /// Parse a request from JSON (the shape documented in `SPEC.md` section 7 and the README).
+    ///
+    /// Every field is optional and unknown fields are rejected. `evidence` is read with
+    /// [`EvidenceFile::from_json`], so it is checked and normalized the same way as an evidence
+    /// file. This is the entry point of the JSON bindings (`classify_json`).
+    pub fn from_json(json: &str) -> Result<Self, ShorguardError> {
+        let mut value: serde_json::Value = serde_json::from_str(json)
+            .map_err(|e| ShorguardError::InvalidInput(format!("request: invalid JSON: {e}")))?;
+        let obj = value.as_object_mut().ok_or_else(|| {
+            ShorguardError::InvalidInput("request: expected a JSON object".into())
+        })?;
+        let evidence = match obj.remove("evidence") {
+            None | Some(serde_json::Value::Null) => None,
+            Some(e) => Some(EvidenceFile::from_json(&e.to_string())?),
+        };
+        let mut request: ReportRequest = serde_json::from_value(value)
+            .map_err(|e| ShorguardError::InvalidInput(format!("request: {e}")))?;
+        request.evidence = evidence;
+        Ok(request)
+    }
+}
+
 impl std::fmt::Debug for ReportRequest {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         f.debug_struct("ReportRequest")

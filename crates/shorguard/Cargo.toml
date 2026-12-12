@@ -9,6 +9,9 @@ rust-version.workspace = true
 readme = "../../README.md"
 keywords = ["bitcoin", "bip362", "exposure", "public-key", "quantum"]
 categories = ["cryptography::cryptocurrencies"]
+# The integration tests read ../../vectors and ../../schema, which are not part of the crate.
+# They run from the repository (CI); the published crate ships the library and its unit tests.
+exclude = ["tests/"]
 
 [dependencies]
 bitcoin = { workspace = true }

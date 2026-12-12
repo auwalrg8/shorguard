@@ -56,6 +56,63 @@ jobs:
       - name: Run test vectors
         run: cargo test -p shorguard --test vectors --locked
 
+  bindings:
+    name: bindings (wasm, dart)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # v1
+        with:
+          toolchain: stable
+          targets: wasm32-unknown-unknown
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+      - name: Test binding functions (native)
+        run: cargo test -p shorguard-wasm -p shorguard-dart --locked
+      # secp256k1-sys compiles C for wasm32 with clang, which ubuntu-latest provides.
+      - name: cargo check (wasm32)
+        run: cargo check --target wasm32-unknown-unknown -p shorguard-wasm --locked
+      - name: cargo build --release (wasm32)
+        run: cargo build --release --target wasm32-unknown-unknown -p shorguard-wasm --locked
+      # The browser module must not depend on browser APIs or network crates.
+      - name: No browser-API or network crates in the wasm build
+        run: |
+          set -euo pipefail
+          deps="$(cargo tree -p shorguard-wasm --target wasm32-unknown-unknown -e normal --prefix none --locked)"
+          if echo "$deps" | grep -E '^(web-sys|js-sys|gloo[a-z-]*|reqwest|hyper|ureq|getrandom) '; then
+            echo "unexpected dependency in shorguard-wasm" >&2
+            exit 1
+          fi
+
+  dart:
+    name: dart package (flutter test)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # v1
+        with:
+          toolchain: stable
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+      - name: Build the native library
+        run: cargo build --release -p shorguard-dart --locked
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+        with:
+          channel: stable
+          flutter-version: "3.38.3"
+      - name: flutter pub get
+        working-directory: dart
+        run: flutter pub get
+      - name: flutter analyze
+        working-directory: dart
+        run: flutter analyze
+      # Calls the generated bindings against target/release/libshorguard_dart.so.
+      - name: flutter test
+        working-directory: dart
+        run: flutter test
+
   msrv:
     name: test (MSRV 1.85)
     runs-on: ubuntu-latest

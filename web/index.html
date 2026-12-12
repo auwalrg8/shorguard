@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- Offline by policy: scripts, styles and the .wasm file load only from this folder, and the
+       page may not contact any other host. connect-src 'self' is needed only to load
+       pkg/shorguard_wasm_bg.wasm. -->
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; connect-src 'self'; img-src 'self' blob: data:; form-action 'none'; base-uri 'none'">
+  <meta name="referrer" content="no-referrer">
+  <title>Shorguard offline checker</title>
+  <!-- An empty icon, so the browser does not request /favicon.ico. -->
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <header>
+    <h1>Shorguard offline checker</h1>
+    <p class="lede">Checks whether the public key protecting a Bitcoin output has already been
+      published, using the four exposure levels of the draft BIP-362 (v0.8.0, not published or
+      ratified). Everything runs in this browser tab. This page makes no network requests.</p>
+    <p class="note"><strong>Quantum computers cannot break Bitcoin today.</strong> These are
+      exposure levels, not a risk score. Never paste seed words or private keys.</p>
+  </header>
+
+  <section>
+    <label for="input">Input: addresses, descriptors or xpubs, raw transaction hex (one per
+      line, <code>#</code> comments allowed), or a JSON request</label>
+    <textarea id="input" rows="8" spellcheck="false" autocomplete="off"
+      placeholder="1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa&#10;wpkh(xpub.../0/*)&#10;0100000001...&#10;&#10;or {&quot;addresses&quot;: [...], &quot;raw_txs&quot;: [...]}"></textarea>
+
+    <div class="row">
+      <label>Network
+        <select id="network">
+          <option value="bitcoin">bitcoin</option>
+          <option value="testnet">testnet</option>
+          <option value="signet">signet</option>
+          <option value="regtest">regtest</option>
+        </select>
+      </label>
+      <label>Descriptor range
+        <input id="range" type="number" min="1" max="10000" value="20">
+      </label>
+    </div>
+    <p class="hint">Network and range apply to line input. A JSON request carries its own
+      settings.</p>
+
+    <details>
+      <summary>Evidence file (optional JSON)</summary>
+      <textarea id="evidence" rows="5" spellcheck="false" autocomplete="off"
+        placeholder="{&quot;published_keys&quot;: [&quot;04...&quot;]}"></textarea>
+      <p class="hint">Keys, scripts or leaves you know were published (SPEC.md section 4.1).
+        Used with line input only; put <code>"evidence"</code> inside a JSON request instead.</p>
+    </details>
+
+    <div class="row">
+      <button id="check" type="button" disabled>Loading…</button>
+      <button id="example" type="button">Load example</button>
+      <span id="version" class="hint"></span>
+    </div>
+  </section>
+
+  <section id="error" class="error" hidden></section>
+
+  <section id="result" hidden>
+    <h2>Summary</h2>
+    <div id="summary" class="levels"></div>
+    <h2>Outputs</h2>
+    <div class="scroll">
+      <table>
+        <thead><tr><th>#</th><th>Address or script</th><th>Type</th><th>Level</th><th>Action</th><th>Reasons</th></tr></thead>
+        <tbody id="outputs"></tbody>
+      </table>
+    </div>
+    <details>
+      <summary>What was and was not counted</summary>
+      <h3>Counted</h3><ul id="counted"></ul>
+      <h3>Not counted</h3><ul id="not-counted"></ul>
+    </details>
+    <h2>JSON report <button id="download" type="button">Save JSON</button></h2>
+    <pre id="json"></pre>
+  </section>
+
+  <footer>
+    <p id="disclaimer"></p>
+  </footer>
+</main>
+<script type="module" src="app.js"></script>
+</body>
+</html>
