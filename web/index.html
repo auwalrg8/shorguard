@@ -2,91 +2,250 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <!-- Offline by policy: scripts, styles and the .wasm file load only from this folder, and the
        page may not contact any other host. connect-src 'self' is needed only to load
        pkg/shorguard_wasm_bg.wasm. -->
   <meta http-equiv="Content-Security-Policy"
         content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; connect-src 'self'; img-src 'self' blob: data:; form-action 'none'; base-uri 'none'">
   <meta name="referrer" content="no-referrer">
-  <title>Shorguard offline checker</title>
+  <meta name="color-scheme" content="light dark">
+  <title>Shorguard · offline Bitcoin key-exposure checker</title>
   <!-- An empty icon, so the browser does not request /favicon.ico. -->
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="style.css">
+  <script src="theme.js"></script>
 </head>
 <body>
-<main>
-  <header>
-    <h1>Shorguard offline checker</h1>
-    <p class="lede">Checks whether the public key protecting a Bitcoin output has already been
-      published, using the four exposure levels of the draft BIP-362 (v0.8.0, not published or
-      ratified). Everything runs in this browser tab. This page makes no network requests.</p>
-    <p class="note"><strong>Quantum computers cannot break Bitcoin today.</strong> These are
-      exposure levels, not a risk score. Never paste seed words or private keys.</p>
-  </header>
 
-  <section>
-    <label for="input">Input: addresses, descriptors or xpubs, raw transaction hex (one per
-      line, <code>#</code> comments allowed), or a JSON request</label>
-    <textarea id="input" rows="8" spellcheck="false" autocomplete="off"
-      placeholder="1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa&#10;wpkh(xpub.../0/*)&#10;0100000001...&#10;&#10;or {&quot;addresses&quot;: [...], &quot;raw_txs&quot;: [...]}"></textarea>
+<!-- Icon sprite: drawn locally, referenced with <use>. -->
+<svg class="sprite" aria-hidden="true" focusable="false">
+  <symbol id="i-unlock" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.5-2"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l7 3v5.5c0 4.4-3 8-7 9.5-4-1.5-7-5.1-7-9.5V6z"/><path d="M9 12l2 2 4-4"/></symbol>
+  <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.5a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.1-2.4 3.6"/><path d="M12 17h.01"/></symbol>
+  <symbol id="i-paste" viewBox="0 0 24 24"><rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 4h6v3H9z"/><path d="M9 12h6M9 16h4"/></symbol>
+  <symbol id="i-chip" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M10 10h4v4h-4zM9 3v3M15 3v3M9 18v3M15 18v3M3 9h3M3 15h3M18 9h3M18 15h3"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></symbol>
+  <symbol id="i-chevron" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3.5l9.5 16.5h-19z"/><path d="M12 10v4.5M12 17.5h.01"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4L6 18M18 6l1.4-1.4"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></symbol>
+  <symbol id="i-auto" viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="12" rx="2"/><path d="M8 20h8M12 16.5V20"/></symbol>
+</svg>
 
-    <div class="row">
-      <label>Network
-        <select id="network">
-          <option value="bitcoin">bitcoin</option>
-          <option value="testnet">testnet</option>
-          <option value="signet">signet</option>
-          <option value="regtest">regtest</option>
-        </select>
-      </label>
-      <label>Descriptor range
-        <input id="range" type="number" min="1" max="10000" value="20">
-      </label>
+<header class="topbar">
+  <div class="wrap topbar-inner">
+    <a class="wordmark" href="#top">Shorguard</a>
+    <div class="topbar-actions">
+      <span id="offline" class="offline" role="status" tabindex="0"
+            aria-describedby="offline-tip">
+        <span class="dot" aria-hidden="true"></span>
+        <span id="offline-text"><span class="long">Offline</span><span class="short">Offline</span></span>
+        <span id="offline-tip" class="tip" role="tooltip">Counted by your browser: requests this
+          page has made since it finished loading. Checking addresses never adds any.</span>
+      </span>
+      <button id="theme" class="icon-btn" type="button" aria-label="Theme: system">
+        <svg class="ico" aria-hidden="true"><use href="#i-auto"/></svg>
+      </button>
     </div>
-    <p class="hint">Network and range apply to line input. A JSON request carries its own
-      settings.</p>
+  </div>
+</header>
 
-    <details>
-      <summary>Evidence file (optional JSON)</summary>
-      <textarea id="evidence" rows="5" spellcheck="false" autocomplete="off"
-        placeholder="{&quot;published_keys&quot;: [&quot;04...&quot;]}"></textarea>
-      <p class="hint">Keys, scripts or leaves you know were published (SPEC.md section 4.1).
-        Used with line input only; put <code>"evidence"</code> inside a JSON request instead.</p>
-    </details>
+<main id="top">
+  <section class="hero wrap">
+    <div class="hero-copy">
+      <p class="eyebrow">Draft BIP-362 · runs in your browser</p>
+      <h1>Has your Bitcoin public key already been revealed?</h1>
+      <p class="lede">Paste addresses, an xpub or descriptor, or raw transactions. Shorguard
+        checks each output against the four exposure levels of the draft BIP-362, entirely on
+        this device. Nothing is sent anywhere.</p>
+      <p class="note"><strong>Quantum computers cannot break Bitcoin today.</strong> These are
+        exposure levels, not a risk score.</p>
+    </div>
+    <figure class="hero-art" aria-hidden="true">
+      <svg viewBox="0 0 360 170" class="chain">
+        <g class="links">
+          <path d="M76 70h24M164 70h24M252 70h24"/>
+        </g>
+        <g class="block b1"><rect x="12" y="38" width="64" height="64" rx="12"/>
+          <text x="44" y="79" class="glyph">#</text>
+          <text x="44" y="126" class="cap">hash</text></g>
+        <g class="block b2"><rect x="100" y="38" width="64" height="64" rx="12"/>
+          <use href="#i-unlock" x="116" y="54" width="32" height="32" class="glyph-ico lockico"/>
+          <text x="132" y="126" class="cap">hash</text></g>
+        <g class="block b3 revealed"><rect x="188" y="38" width="64" height="64" rx="12"/>
+          <circle cx="220" cy="70" r="22" class="ring"/>
+          <g class="key" transform="translate(206 56)">
+            <circle cx="8" cy="14" r="6"/><path d="M14 14h14M24 14v5M28 14v4"/></g>
+          <text x="220" y="126" class="cap cap-strong">key revealed</text></g>
+        <g class="block b4"><rect x="276" y="38" width="64" height="64" rx="12"/>
+          <text x="308" y="79" class="glyph">#</text>
+          <text x="308" y="126" class="cap">hash</text></g>
+        <text x="180" y="158" class="cap small">Once a public key is on-chain, it stays public.</text>
+      </svg>
+    </figure>
+  </section>
 
-    <div class="row">
-      <button id="check" type="button" disabled>Loading…</button>
-      <button id="example" type="button">Load example</button>
-      <span id="version" class="hint"></span>
+  <section class="steps wrap" aria-label="How it works">
+    <ol>
+      <li><svg class="ico step-ico" aria-hidden="true"><use href="#i-paste"/></svg>
+        <div><h2>Paste public data</h2><p>Addresses, xpubs, descriptors, raw transactions or a JSON request.</p></div></li>
+      <li><svg class="ico step-ico" aria-hidden="true"><use href="#i-chip"/></svg>
+        <div><h2>Checked on this device</h2><p>The Rust engine runs as WebAssembly in this tab. No server, no upload.</p></div></li>
+      <li><svg class="ico step-ico" aria-hidden="true"><use href="#i-eye"/></svg>
+        <div><h2>See what is exposed</h2><p>One level per output, the reason in plain words, and a JSON report.</p></div></li>
+    </ol>
+  </section>
+
+  <section class="wrap" aria-labelledby="check-title">
+    <div class="card check" id="dropzone">
+      <div class="check-head">
+        <h2 id="check-title">Check outputs</h2>
+        <div class="samples" role="group" aria-label="Load a sample">
+          <span class="samples-label">Try:</span>
+          <button type="button" class="chip-btn" data-sample="address">Genesis address</button>
+          <button type="button" class="chip-btn" data-sample="evidence">With evidence</button>
+          <button type="button" class="chip-btn" data-sample="xpub">xpub</button>
+          <button type="button" class="chip-btn" data-sample="tx">Raw tx</button>
+          <button type="button" class="chip-btn" data-sample="json">JSON request</button>
+        </div>
+      </div>
+
+      <label for="input" class="field-label">One item per line, or a JSON request</label>
+      <div class="input-wrap">
+        <textarea id="input" rows="7" spellcheck="false" autocomplete="off" autocapitalize="off"
+          aria-describedby="detect-summary input-hint"
+          placeholder="bc1q… or 1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa&#10;xpub6… or wpkh(xpub…/0/*)&#10;0100000001…  (raw transaction hex)"></textarea>
+        <div class="drop-overlay" aria-hidden="true">
+          <svg class="ico" aria-hidden="true"><use href="#i-file"/></svg>
+          Drop a .txt or .json file. It is read here and never uploaded.
+        </div>
+      </div>
+      <p id="input-hint" class="hint">Never paste seed words or private keys. <kbd>Ctrl</kbd>/<kbd>⌘</kbd> + <kbd>Enter</kbd> to check.</p>
+
+      <div id="detect" class="detect" aria-live="polite">
+        <p id="detect-summary" class="detect-summary"></p>
+        <ul id="detect-list" class="detect-list"></ul>
+      </div>
+
+      <div class="controls">
+        <label class="ctl">Network
+          <select id="network">
+            <option value="bitcoin">Bitcoin</option>
+            <option value="testnet">Testnet</option>
+            <option value="signet">Signet</option>
+            <option value="regtest">Regtest</option>
+          </select>
+        </label>
+        <label class="ctl">Range
+          <input id="range" type="number" inputmode="numeric" min="1" max="10000" value="20"
+            aria-describedby="range-hint">
+        </label>
+        <button id="open-file" type="button" class="btn btn-ghost">
+          <svg class="ico" aria-hidden="true"><use href="#i-file"/></svg> Open file</button>
+        <input id="file" type="file" accept=".txt,.json,text/plain,application/json" hidden>
+      </div>
+      <p id="range-hint" class="hint">Range: addresses derived per chain from an xpub or ranged
+        descriptor. Network and range apply to line input; a JSON request carries its own.</p>
+
+      <details class="evidence">
+        <summary>Evidence file <span class="muted">(optional)</span></summary>
+        <textarea id="evidence" rows="5" spellcheck="false" autocomplete="off"
+          placeholder="{&quot;published_keys&quot;: [&quot;04…&quot;]}"></textarea>
+        <p class="hint">Keys, scripts or leaves you know were published (SPEC.md section 4.1).
+          Used with line input; put <code>"evidence"</code> inside a JSON request instead.</p>
+      </details>
+
+      <div class="actionbar">
+        <button id="check" type="button" class="btn btn-primary" disabled>Loading engine…</button>
+        <span id="version" class="hint"></span>
+      </div>
     </div>
   </section>
 
-  <section id="error" class="error" hidden></section>
-
-  <section id="result" hidden>
-    <h2>Summary</h2>
-    <div id="summary" class="levels"></div>
-    <h2>Outputs</h2>
-    <div class="scroll">
-      <table>
-        <thead><tr><th>#</th><th>Address or script</th><th>Type</th><th>Level</th><th>Action</th><th>Reasons</th></tr></thead>
-        <tbody id="outputs"></tbody>
-      </table>
+  <section id="error" class="wrap" hidden>
+    <div class="card alert" role="alert">
+      <svg class="ico" aria-hidden="true"><use href="#i-alert"/></svg>
+      <p id="error-text"></p>
     </div>
-    <details>
-      <summary>What was and was not counted</summary>
-      <h3>Counted</h3><ul id="counted"></ul>
-      <h3>Not counted</h3><ul id="not-counted"></ul>
-    </details>
-    <h2>JSON report <button id="download" type="button">Save JSON</button></h2>
-    <pre id="json"></pre>
   </section>
 
-  <footer>
-    <p id="disclaimer"></p>
-  </footer>
+  <section id="result" class="wrap results" hidden aria-labelledby="result-title">
+    <div class="card">
+      <div class="result-head">
+        <div>
+          <h2 id="result-title"><span id="total" class="hero-num">0</span>
+            <span id="total-label">outputs checked</span></h2>
+          <p id="result-meta" class="hint"></p>
+        </div>
+      </div>
+      <div id="segbar" class="segbar" role="group" aria-label="Share of outputs per level. Select a level to filter."></div>
+      <div id="tiles" class="tiles" role="group" aria-label="Filter by level"></div>
+    </div>
+
+    <div class="card">
+      <div class="list-head">
+        <h2 class="h3">Outputs <span id="shown" class="muted"></span></h2>
+        <div class="list-tools">
+          <label class="search">
+            <svg class="ico" aria-hidden="true"><use href="#i-search"/></svg>
+            <span class="visually-hidden">Search outputs</span>
+            <input id="search" type="search" placeholder="Search address, script or type" autocomplete="off">
+          </label>
+          <button id="clear-filter" type="button" class="btn btn-ghost" hidden>
+            <svg class="ico" aria-hidden="true"><use href="#i-x"/></svg> Clear filter</button>
+        </div>
+      </div>
+      <div class="out-cols" aria-hidden="true"><span>Level</span><span>Address or script</span><span>Type</span><span>Action</span><span></span></div>
+      <div id="outputs" class="outputs"></div>
+      <p id="empty" class="hint empty" hidden>No outputs match this filter.</p>
+    </div>
+
+    <details class="card fold">
+      <summary><h2 class="h3">What was and was not counted</h2></summary>
+      <div class="counted-grid">
+        <div><h3>Counted</h3><ul id="counted" class="ticks"></ul></div>
+        <div><h3>Not counted</h3><ul id="not-counted" class="crosses"></ul></div>
+      </div>
+    </details>
+
+    <details class="card fold">
+      <summary><h2 class="h3">JSON report</h2></summary>
+      <div class="json-tools">
+        <button id="copy-json" type="button" class="btn btn-ghost">
+          <svg class="ico" aria-hidden="true"><use href="#i-copy"/></svg> Copy</button>
+        <button id="download" type="button" class="btn btn-ghost">
+          <svg class="ico" aria-hidden="true"><use href="#i-download"/></svg> Save .json</button>
+      </div>
+      <pre id="json" tabindex="0"></pre>
+    </details>
+  </section>
+
+  <section class="wrap guide" aria-labelledby="guide-title">
+    <h2 id="guide-title">Reading the four levels</h2>
+    <div id="guide" class="guide-grid"></div>
+  </section>
 </main>
+
+<footer class="footer">
+  <div class="wrap">
+    <p id="disclaimer">Quantum computers cannot break Bitcoin today. Levels describe confirmed
+      on-chain public-key exposure only and are not a risk score.</p>
+    <p class="muted">Rules: BIP-362 draft v0.8.0, not published or ratified. A result from
+      confirmed chain data does not prove a key was never revealed elsewhere.
+      <span id="footer-version"></span></p>
+  </div>
+</footer>
+
+<div id="tooltip" class="tooltip" role="tooltip" hidden></div>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
 <script type="module" src="app.js"></script>
 </body>
 </html>

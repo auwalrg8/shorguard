@@ -8,13 +8,19 @@ report (`schema/report-0.1.0.json`).
 ## Offline
 
 - All classification and descriptor derivation happen inside the WebAssembly module, in the tab.
-- The page loads only its own files: `index.html`, `style.css`, `app.js` and `pkg/` (the module
-  and its JavaScript glue). There are no fonts, analytics, CDNs or other hosts.
+- The page loads only its own files: `index.html`, `style.css`, `theme.js`, `app.js` and `pkg/`
+  (the module and its JavaScript glue). There are no fonts, images, analytics, CDNs or other
+  hosts: icons and the illustration are inline SVG.
 - The Content-Security-Policy in `index.html` enforces this: `default-src 'none'`, and scripts,
   styles and connections are limited to the page's own origin. `connect-src 'self'` exists only
   so the glue can load `pkg/shorguard_wasm_bg.wasm`.
 - The Rust crate uses no browser API (no `web-sys` or `js-sys`), so it cannot make requests.
-- "Save JSON" creates a local download from memory.
+- "Save .json" creates a local download from memory; "Open file" and drag-and-drop read files
+  in the browser and never upload them.
+- The header shows how many requests the page has made since it finished loading, counted by
+  the browser (`PerformanceObserver`). Checking never adds any.
+- The only thing stored is the theme choice (System, Light or Dark), in this browser's
+  `localStorage`. Inputs and reports are never stored.
 
 ## Build and run
 
@@ -41,8 +47,23 @@ served over `http://localhost`. Once loaded, the page works with the network dis
 - JSON: a `ReportRequest` object (starts with `{`), as accepted by `shorguard check --file`.
   It carries its own network, range and evidence.
 
+While you type, each line gets a chip saying what it was recognised as (address, xpub,
+descriptor, raw tx, JSON request) or what is wrong with it, before you press Check. Samples,
+"Open file", drag-and-drop and <kbd>Ctrl</kbd>/<kbd>⌘</kbd> + <kbd>Enter</kbd> are available.
+
 Private keys are refused by the core, and error messages name the line, never its content.
 Never paste seed words or private keys anyway.
+
+## Results
+
+- A count of outputs, a bar showing each level's share, and four level tiles. Selecting a tile
+  or a bar segment filters the list; a search box filters by address, script or type.
+- Each output opens to the reason in plain words, the action for its level, its address,
+  `scriptPubKey` and outpoint (with copy buttons), and the raw reason codes.
+- What was and was not counted, and the JSON report (copy or save).
+- The theme follows the system setting; the header button switches System → Light → Dark.
+  Levels always carry an icon and a label, never colour alone, and animation is off when the
+  system asks for reduced motion.
 
 ## JavaScript API
 
