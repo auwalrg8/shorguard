@@ -90,7 +90,7 @@ transactions, address and descriptor input, and the JSON report (`schema/report-
 All BIP-362 draft test vectors and the mainnet cases in `vectors/` pass (`cargo test`). The CLI
 (`shorguard check`) is built on the core; see [Usage](#usage).
 
-Phase 2 bindings (unreleased, on `main` after 0.1.0):
+Phase 2 bindings (0.2.0):
 
 | Part | State |
 | --- | --- |
@@ -99,7 +99,7 @@ Phase 2 bindings (unreleased, on `main` after 0.1.0):
 | `shorguard-dart` + `dart/` Flutter plugin: `classifyJson`, `coreVersion` (flutter_rust_bridge 2.13.0) | Built. Dart bindings generated and tested with `flutter test` against the native library on Windows; CI runs them on Linux. Not yet built into an Android or iOS app. See [`dart/README.md`](dart/README.md). |
 | UTXO set input, published-key index | Planned. |
 
-v0.1.0 is tagged on GitHub, and the core crate `shorguard` 0.1.0 is on crates.io. The CLI,
+The core crate `shorguard` is on crates.io (0.1.0, and 0.2.0 from this release). The CLI,
 WebAssembly and Dart crates are not published (not on crates.io, npm or pub.dev).
 
 ## Usage
@@ -138,7 +138,7 @@ key, which was published in block 0, so the P2PKH address of that key is `EXPOSE
 
 ```text
 $ shorguard check --evidence examples/evidence.json 1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa
-shorguard 0.1.0: public-key exposure report (offline)
+shorguard 0.2.0: public-key exposure report (offline)
 Rules: BIP-362 draft v0.8.0 (draft, not published (bitcoin/bips PR #2294))
 Network: bitcoin    Evaluated height: 979299
 Source: evidence_file (example: the genesis coinbase public key, published in block 0 (public

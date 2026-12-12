@@ -820,7 +820,7 @@ checksum = "f8fadd59c855ef2080decdef8ff161eb6661b86933c9d82e5ba29dc602a55aba"
 
 [[package]]
 name = "shorguard"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "bitcoin",
  "hex",
@@ -832,7 +832,7 @@ dependencies = [
 
 [[package]]
 name = "shorguard-cli"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "clap",
  "serde",
@@ -842,7 +842,7 @@ dependencies = [
 
 [[package]]
 name = "shorguard-dart"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "flutter_rust_bridge",
  "serde_json",
@@ -851,7 +851,7 @@ dependencies = [
 
 [[package]]
 name = "shorguard-wasm"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "serde_json",
  "shorguard",

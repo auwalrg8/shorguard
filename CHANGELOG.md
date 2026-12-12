@@ -7,7 +7,10 @@ aims to follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
-Planned as 0.2.0. Versions are not bumped yet; nothing below is tagged or published.
+## [0.2.0] - 2026-12-12
+
+The core crate `shorguard` 0.2.0 is published to crates.io. The CLI, WebAssembly and Dart
+crates are not published.
 
 ### Added
 
@@ -130,5 +133,6 @@ Workspace version used for phase 0 and phase 1. Not tagged and not published.
   skeleton (core, CLI, WebAssembly and Dart crates), and the BIP-362 draft test vectors and
   mainnet cases in `vectors/` (CC0-1.0).
 
-[Unreleased]: https://github.com/auwalrg8/shorguard/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/auwalrg8/shorguard/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/auwalrg8/shorguard/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/auwalrg8/shorguard/releases/tag/v0.1.0
