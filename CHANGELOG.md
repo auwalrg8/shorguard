@@ -7,6 +7,11 @@ aims to follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+
+- GitHub Pages deployment of the web checker (`.github/workflows/pages.yml`), at
+  <https://auwalrg8.github.io/shorguard/>. It builds `web/pkg` in CI and publishes only the files the page loads.
+
 ### Changed
 
 - The Dart crate moved from `crates/shorguard-dart` to `dart/rust`, inside the Flutter package,
