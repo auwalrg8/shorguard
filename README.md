@@ -54,8 +54,7 @@ flowchart TD
     ROOT --> CORE["crates/shorguard<br/>core library (built)"]
     ROOT --> CLI["crates/shorguard-cli<br/>command-line tool (built)"]
     ROOT --> WASM["crates/shorguard-wasm<br/>browser bindings (built)"]
-    ROOT --> DART["crates/shorguard-dart<br/>Flutter bindings, Rust side (built)"]
-    ROOT --> DARTPKG["dart/<br/>Flutter plugin package (built)"]
+    ROOT --> DARTPKG["dart/<br/>Flutter plugin package shorguard<br/>(Rust side in dart/rust)"]
     ROOT --> WEB["web/<br/>offline browser checker (built)"]
     ROOT --> VEC["vectors/<br/>BIP-362 test vectors, mainnet cases"]
     ROOT --> SCH["schema/<br/>report-0.1.0.json"]
@@ -63,9 +62,8 @@ flowchart TD
     ROOT --> GH[".github/workflows/<br/>CI and release"]
     CLI --> CORE
     WASM --> CORE
-    DART --> CORE
     WEB --> WASM
-    DARTPKG --> DART
+    DARTPKG --> CORE
 ```
 
 The graphic above is rendered from `docs/shorguard-how-it-works.html` (see the comment at the top of
@@ -77,9 +75,8 @@ that file for the command).
 - A command-line tool, `shorguard check`, built on the core. It is offline too.
 - A browser build (WebAssembly, `crates/shorguard-wasm`) and a static offline checker page
   (`web/`). Classification runs in the tab; the page makes no network requests.
-- A Flutter plugin package (`dart/`, Dart package `shorguard`) built with flutter_rust_bridge on
-  `crates/shorguard-dart`, for Sabi Wallet and other Flutter apps. Not on pub.dev; apps use it
-  from git.
+- A Flutter plugin package (`dart/`, Dart package `shorguard`) built with flutter_rust_bridge,
+  for Sabi Wallet and other Flutter apps. Its Rust side is `dart/rust`.
 - Built by the Sabi Wallet project.
 
 ## Status
@@ -96,11 +93,12 @@ Phase 2 bindings (0.2.0):
 | --- | --- |
 | `shorguard-wasm`: `classify_json`, `core_version`, `request_from_text` via wasm-bindgen | Built. Tested natively; CI checks and builds it for `wasm32-unknown-unknown`. |
 | `web/` offline checker page | Built. Build it with `web/build.sh`; see [`web/README.md`](web/README.md). Not hosted anywhere. |
-| `shorguard-dart` + `dart/` Flutter plugin: `classifyJson`, `coreVersion` (flutter_rust_bridge 2.13.0) | Built. Dart bindings generated and tested with `flutter test` against the native library on Windows; CI runs them on Linux. Not yet built into an Android or iOS app. See [`dart/README.md`](dart/README.md). |
+| `dart/` Flutter plugin (Rust side `dart/rust`): `classifyJson`, `coreVersion` (flutter_rust_bridge 2.13.0) | Built. Dart bindings generated and tested with `flutter test` against the native library on Windows; CI runs them on Linux. Not yet built into an Android or iOS app. See [`dart/README.md`](dart/README.md). |
 | UTXO set input, published-key index | Planned. |
 
-The core crate `shorguard` is on crates.io (0.1.0, and 0.2.0 from this release). The CLI,
-WebAssembly and Dart crates are not published (not on crates.io, npm or pub.dev).
+The core crate `shorguard` 0.2.0 is on crates.io. The Dart package is prepared for pub.dev
+(`flutter pub publish --dry-run` passes) but not published yet. The CLI and WebAssembly crates
+are not published.
 
 ## Usage
 
@@ -242,7 +240,7 @@ WebAssembly crate uses no browser API. See [`web/README.md`](web/README.md).
 ## Flutter package
 
 `dart/` is a Flutter FFI plugin. Add it to an app from git (`path: dart`); its build compiles
-the Rust crate with cargokit, so the build machine needs rustup. Then:
+the Rust crate in `dart/rust` with cargokit, so the build machine needs rustup. Then:
 
 ```dart
 await RustLib.init();

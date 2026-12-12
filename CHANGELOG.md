@@ -7,6 +7,14 @@ aims to follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Changed
+
+- The Dart crate moved from `crates/shorguard-dart` to `dart/rust`, inside the Flutter package,
+  so that it ships on pub.dev. It no longer inherits from the workspace and depends on
+  `shorguard` 0.2.0 from crates.io; the root `Cargo.toml` patches that to the local core.
+- `dart/` is ready for pub.dev: `LICENSE`, `CHANGELOG.md`, topics and issue tracker added,
+  `publish_to: none` removed. `flutter pub publish --dry-run` passes. Not published yet.
+
 ## [0.2.0] - 2026-12-12
 
 The core crate `shorguard` 0.2.0 is published to crates.io. The CLI, WebAssembly and Dart
