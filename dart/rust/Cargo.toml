@@ -1,0 +1,32 @@
+# The Rust side of the `shorguard` Dart package. It ships inside the pub.dev package and is
+# built by cargokit, outside this repository. So it inherits nothing from the workspace and
+# depends on the core from crates.io. In this repository, the root Cargo.toml patches
+# `shorguard` to crates/shorguard.
+[package]
+name = "shorguard-dart"
+description = "Dart/Flutter (flutter_rust_bridge) bindings for shorguard: JSON in, JSON out, offline."
+version = "0.2.0"
+edition = "2021"
+license = "MIT"
+repository = "https://github.com/auwalrg8/shorguard"
+rust-version = "1.85"
+readme = "README.md"
+keywords = ["bitcoin", "bip362", "exposure", "flutter", "dart"]
+categories = ["api-bindings", "cryptography::cryptocurrencies"]
+publish = false
+
+[lib]
+crate-type = ["cdylib", "staticlib", "rlib"]
+
+[dependencies]
+# Must equal the codegen version that produced src/frb_generated.rs and ../lib/src/rust, and the
+# flutter_rust_bridge version in ../pubspec.yaml.
+flutter_rust_bridge = "=2.13.0"
+shorguard = "0.2.0"
+
+[dev-dependencies]
+serde_json = "1.0"
+
+[lints.rust]
+# flutter_rust_bridge's macros check this cfg; codegen sets it while expanding the crate.
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(frb_expand)'] }

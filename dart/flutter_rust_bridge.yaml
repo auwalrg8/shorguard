@@ -1,5 +1,5 @@
 # flutter_rust_bridge 2.13.0 codegen for the shorguard Dart package.
 # Regenerate from this directory with: flutter_rust_bridge_codegen generate
 rust_input: crate::api
-rust_root: ../crates/shorguard-dart/
+rust_root: rust/
 dart_output: lib/src/rust
