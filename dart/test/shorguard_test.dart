@@ -1,7 +1,7 @@
 // Calls the generated bindings against the real native library.
 //
 // Build it first, from the repository root:
-//   cargo build --release -p shorguard-dart
+//   cargo build --release -p shorguard_dart
 // then run `flutter test` in dart/. SHORGUARD_DART_LIB overrides the library path.
 import 'dart:convert';
 import 'dart:io';

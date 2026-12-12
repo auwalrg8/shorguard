@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- Fix: the native library was built but not bundled into Flutter apps. cargokit names the
+  expected artifact after the Cargo package (`libshorguard-dart.so`) while Cargo writes
+  `libshorguard_dart.so`, and missing artifacts are skipped without an error. The crate is now
+  named `shorguard_dart`, so the names match on Android, iOS, macOS, Linux and Windows.
+
 ## 0.2.0
 
 First release of the Dart / Flutter package.

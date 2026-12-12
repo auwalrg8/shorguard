@@ -3,7 +3,7 @@
 # depends on the core from crates.io. In this repository, the root Cargo.toml patches
 # `shorguard` to crates/shorguard.
 [package]
-name = "shorguard-dart"
+name = "shorguard_dart"
 description = "Dart/Flutter (flutter_rust_bridge) bindings for shorguard: JSON in, JSON out, offline."
 version = "0.2.0"
 edition = "2021"
