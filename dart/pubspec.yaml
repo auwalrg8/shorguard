@@ -2,7 +2,7 @@ name: shorguard
 description: >-
   Offline Bitcoin public-key exposure classification (draft BIP-362 levels) for Flutter,
   through the shorguard Rust core. JSON in, JSON out.
-version: 0.1.0
+version: 0.2.0
 repository: https://github.com/auwalrg8/shorguard
 # Not published to pub.dev: the native build compiles ../crates/shorguard-dart, which a pub.dev
 # archive would not contain. Depend on it from git (see README.md).
