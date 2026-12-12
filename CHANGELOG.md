@@ -14,6 +14,23 @@ aims to follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   `shorguard` 0.2.0 from crates.io; the root `Cargo.toml` patches that to the local core.
 - `dart/` is ready for pub.dev: `LICENSE`, `CHANGELOG.md`, topics and issue tracker added,
   `publish_to: none` removed. `flutter pub publish --dry-run` passes. Not published yet.
+- Web checker redesign (`web/`):
+  - Layout is mobile first, with one spacing scale, system fonts and no outside assets. The
+    Bitcoin orange accent is used only for the main action and the illustration.
+  - The theme follows the system, with a System/Light/Dark toggle stored in the browser.
+  - New: an inline SVG illustration of a key revealed on-chain, a three-step "how it works"
+    strip, and a bar showing each level's share plus level tiles that act as filters.
+  - Outputs are a table on desktop and cards on phones. Each expands to a plain-English reason
+    with copy buttons.
+  - Live per-line detection chips, one-tap samples, file open and drag-and-drop (read locally),
+    search, and Ctrl/Cmd+Enter.
+  - A live counter of network requests since load, and a guide to the four levels.
+  - Repeated "invalid input:" prefixes are removed from errors.
+  - Checked in headless Chromium:
+    - functions, with the network cut after load
+    - 360 to 1920 px wide in both themes, with no sideways scrolling
+    - text contrast at WCAG AA or better
+    - keyboard use and reduced motion
 
 ## [0.2.0] - 2026-12-12
 
