@@ -9,7 +9,7 @@ already been published on the blockchain. It follows the four exposure levels of
 **Quantum computers cannot break Bitcoin today.** Shorguard does not make any coin "quantum-safe", and
 it does not score risk. It reports what the confirmed chain shows, and it says what it did not check.
 
-![How Shorguard works: inputs (addresses, descriptors or xpubs, raw transactions, UTXO set (planned), evidence file) go into the offline Rust core, which applies the draft BIP-362 rules and produces a JSON exposure report with one of four exposure levels. Delivery: Rust crate (built), CLI (built), WebAssembly checker and Dart/Flutter package (planned).](docs/shorguard-how-it-works.png)
+![How Shorguard works: inputs (addresses, descriptors or xpubs, raw transactions, UTXO set (planned), evidence file) go into the offline Rust core, which applies the draft BIP-362 rules and produces a JSON exposure report with one of four exposure levels. Delivery: Rust crate (built), CLI (built), WebAssembly checker (built), Dart/Flutter bindings (partial: Rust API built, Dart code generation pending).](docs/shorguard-how-it-works.png)
 
 ## How it works
 
@@ -33,8 +33,8 @@ flowchart LR
     subgraph DEL["Delivery targets"]
         D1["Rust crate shorguard (built)"]
         D2["CLI shorguard check (built)"]
-        D3["WASM in-browser checker (planned)"]
-        D4["Dart/Flutter package for wallets like Sabi (planned)"]
+        D3["WASM in-browser checker (built)"]
+        D4["Dart/Flutter bindings for wallets like Sabi<br/>(Rust API built, Dart codegen pending)"]
     end
 
     A1 & A2 & A3 & A4 & A5 --> ENGINE
@@ -53,8 +53,9 @@ flowchart TD
     ROOT["Cargo workspace (repo root)"]
     ROOT --> CORE["crates/shorguard<br/>core library (built)"]
     ROOT --> CLI["crates/shorguard-cli<br/>command-line tool (built)"]
-    ROOT --> WASM["crates/shorguard-wasm<br/>browser bindings (stub)"]
-    ROOT --> DART["crates/shorguard-dart<br/>Flutter bindings (stub)"]
+    ROOT --> WASM["crates/shorguard-wasm<br/>browser bindings (built)"]
+    ROOT --> DART["crates/shorguard-dart<br/>Flutter bindings (Rust API built,<br/>Dart codegen pending)"]
+    ROOT --> WEB["web/<br/>offline browser checker (built)"]
     ROOT --> VEC["vectors/<br/>BIP-362 test vectors, mainnet cases"]
     ROOT --> SCH["schema/<br/>report-0.1.0.json"]
     ROOT --> EX["examples/<br/>sample inputs and expected CLI output"]
@@ -62,6 +63,7 @@ flowchart TD
     CLI --> CORE
     WASM --> CORE
     DART --> CORE
+    WEB --> WASM
 ```
 
 The graphic above is rendered from `docs/shorguard-how-it-works.html` (see the comment at the top of
@@ -71,7 +73,10 @@ that file for the command).
 
 - A Rust core crate, `shorguard`, with no network code. It is offline by default.
 - A command-line tool, `shorguard check`, built on the core. It is offline too.
-- Planned: a browser build (WebAssembly) and a Flutter/Dart package.
+- A browser build (WebAssembly, `crates/shorguard-wasm`) and a static offline checker page
+  (`web/`). Classification runs in the tab; the page makes no network requests.
+- Dart/Flutter bindings (`crates/shorguard-dart`): the Rust API that flutter_rust_bridge exposes
+  is built and tested. The Dart code is not generated or published yet.
 - Built by the Sabi Wallet project.
 
 ## Status
@@ -80,9 +85,19 @@ Phase 1 (offline classifier) is implemented in the core crate: output-type recog
 structural and derived conditions, partial-history rules, evidence extraction from raw
 transactions, address and descriptor input, and the JSON report (`schema/report-0.1.0.json`).
 All BIP-362 draft test vectors and the mainnet cases in `vectors/` pass (`cargo test`). The CLI
-(`shorguard check`) is built on the core; see [Usage](#usage). The WebAssembly and Dart crates are
-still stubs. The source is public on GitHub; nothing has been published to crates.io or pub.dev,
-and no release has been tagged.
+(`shorguard check`) is built on the core; see [Usage](#usage).
+
+Phase 2 bindings (unreleased, on `main` after 0.1.0):
+
+| Part | State |
+| --- | --- |
+| `shorguard-wasm`: `classify_json`, `core_version`, `request_from_text` via wasm-bindgen | Built. Tested natively; CI checks and builds it for `wasm32-unknown-unknown`. |
+| `web/` offline checker page | Built. Build it with `web/build.sh`; see [`web/README.md`](web/README.md). Not hosted anywhere. |
+| `shorguard-dart`: `classify_json`, `core_version` for flutter_rust_bridge | Rust side built and tested. Dart bindings not generated yet; see [`crates/shorguard-dart/README.md`](crates/shorguard-dart/README.md). |
+| UTXO set input, published-key index | Planned. |
+
+v0.1.0 is tagged on GitHub, and the core crate `shorguard` 0.1.0 is on crates.io. The CLI,
+WebAssembly and Dart crates are not published (not on crates.io, npm or pub.dev).
 
 ## Usage
 
@@ -206,6 +221,20 @@ keys, scripts and leaves they reveal are used as evidence. `evidence` has the sh
 - Without spend history, hash-committed outputs (P2PKH, P2WPKH, P2SH, P2WSH) are `UNDETERMINED`.
   Supply raw transactions or an evidence file to show what the chain revealed.
 - The levels follow BIP-362 draft v0.8.0, which is not published and may change.
+
+## Browser checker
+
+`web/` is a static page that runs the core as WebAssembly. Paste addresses, descriptors or
+xpubs, raw transaction hex, or a JSON request; it shows each output's level and the JSON report.
+
+```sh
+rustup target add wasm32-unknown-unknown
+web/build.sh                          # needs wasm-pack or wasm-bindgen-cli, and clang for wasm32
+python3 -m http.server -d web 8000    # then open http://localhost:8000
+```
+
+The page loads only its own files, and its Content-Security-Policy blocks every other host. The
+WebAssembly crate uses no browser API. See [`web/README.md`](web/README.md).
 
 ## Honest limits
 

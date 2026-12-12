@@ -5,10 +5,44 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project
 aims to follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-No version has been tagged or published to crates.io yet. The first planned release is the
-CLI v0.1.0.
-
 ## [Unreleased]
+
+Planned as 0.2.0. Versions are not bumped yet; nothing below is tagged or published.
+
+### Added
+
+- `ReportRequest::from_json` in the core: parses a request from JSON, reading `evidence` through
+  `EvidenceFile::from_json` so it is checked and normalized like an evidence file. It is the
+  entry point of both JSON bindings.
+- `shorguard-wasm` (browser bindings, wasm-bindgen 0.2): `classify_json(request_json)` returns
+  the report JSON, `core_version()`, and `request_from_text(text, network, descriptor_range)`,
+  which turns pasted lines (addresses, descriptors, extended public keys, raw transaction hex)
+  into a request with the CLI's detection rules. Errors are thrown as strings and name lines by
+  number, never by content. No `web-sys` or `js-sys`: the module uses no browser API. Native
+  tests in `crates/shorguard-wasm/tests/`.
+- `web/`: a static offline checker page (HTML, CSS, one ES module, no external assets) that
+  loads the WebAssembly build from `web/pkg/` and shows each output's level, a count per level,
+  what was and was not counted, and the JSON report (with a local "Save JSON" download). A
+  Content-Security-Policy limits scripts, styles and connections to the page's own files.
+  `web/build.sh` builds the module with wasm-pack or wasm-bindgen-cli; `web/pkg/` is git-ignored.
+- `shorguard-dart`: `api::classify_json(request_json)` and `api::core_version()` for
+  flutter_rust_bridge 2.x, with `flutter_rust_bridge.yaml` (`rust_input: crate::api`) and a
+  crate README with the codegen steps. Tests cover valid requests, invalid JSON and request
+  errors, private-key refusal and version matching. The Dart bindings are not generated yet.
+- CI job "bindings (wasm, dart)": native tests of both binding crates, `cargo check` and a
+  release build for `wasm32-unknown-unknown`, and a check that the wasm build pulls in no
+  browser-API or network crates.
+
+### Changed
+
+- README: status table for the phase 2 bindings, browser checker section, diagrams and
+  `docs/shorguard-how-it-works.png` updated (WebAssembly checker built; Dart bindings partial).
+
+### Fixed
+
+- `shorguard` crate package: `tests/` is excluded, because the integration tests read
+  `../../vectors` and `../../schema`, which are not in the package. `cargo test` in the
+  unpacked crate now runs the unit tests and passes. The tests still run from the repository.
 
 ## [0.1.0] - 2026-12-10
 

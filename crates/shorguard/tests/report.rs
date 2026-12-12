@@ -307,3 +307,38 @@ fn bad_inputs_are_errors() {
     }
     assert!(serde_json::from_value::<ReportRequest>(json!({"adresses": []})).is_err());
 }
+
+#[test]
+fn request_from_json() {
+    let req = ReportRequest::from_json(
+        &json!({
+            "network": "testnet",
+            "addresses": ["tb1qw508d6qejxtdg4y5r3zarvary0c5xw7kxpjzsx"],
+            "descriptor_range": 3,
+            "raw_txs": [GENESIS_TX, {"hex": M03_TX, "prevout_scripts": [null]}],
+            "evidence": {"own_spend_counts": {"0014ABCD": 1}}
+        })
+        .to_string(),
+    )
+    .unwrap();
+    assert_eq!(req.network, shorguard::Network::Testnet);
+    assert_eq!(req.descriptor_range, Some(3));
+    assert_eq!(req.raw_txs.len(), 2);
+    // Evidence goes through EvidenceFile::from_json, which normalizes hex keys.
+    let ev = req.evidence.unwrap();
+    assert_eq!(ev.own_spend_counts.get("0014abcd"), Some(&1));
+
+    assert_eq!(
+        ReportRequest::from_json("{}").unwrap(),
+        ReportRequest::default()
+    );
+    for bad in [
+        "",
+        "not json",
+        "[]",
+        r#"{"adresses": []}"#,
+        r#"{"evidence": {"published_keys": ["zz"]}}"#,
+    ] {
+        assert!(ReportRequest::from_json(bad).is_err(), "{bad}");
+    }
+}

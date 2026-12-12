@@ -285,6 +285,7 @@ pub struct ReportRequest {                         // [changed in phase 1]
 }
 pub enum RawTxInput { Hex(String), WithPrevouts { hex: String, prevout_scripts: Vec<Option<String>> } }
 pub fn build_report(request: &ReportRequest) -> Result<Report, ShorguardError>;
+impl ReportRequest { pub fn from_json(json: &str) -> Result<Self, ShorguardError>; } // [added in phase 2]
 ```
 
 Reasons for the phase 1 changes:
@@ -474,7 +475,18 @@ derives the needed public keys itself and passes only public scripts or public k
 | CLI | `crates/shorguard-cli` | `clap` 4 (built) | `shorguard check [INPUT]... [--file PATH] [--evidence file.json] [--json]`; builds a `ReportRequest` and prints the report. See README "Usage". |
 
 Why JSON at the boundary: it avoids mirroring every Rust type in Dart and JS, and the report schema is
-the contract. The WebAssembly and Dart bindings are still stubs.
+the contract. Both bindings parse the request with `ReportRequest::from_json`.
+
+Status (phase 2):
+- Browser: built. Exports `classify_json(request_json)`, `core_version()` and one helper,
+  `request_from_text(text, network, descriptor_range)`, which turns pasted lines into a request
+  with the CLI's detection rules. Errors are thrown as strings. The crate uses no browser API.
+  `web/` holds a static offline checker page built on it.
+- Dart / Flutter: the Rust side is built (`api::classify_json`, `api::core_version`;
+  `flutter_rust_bridge.yaml` with `rust_input: crate::api`). The Dart code is not generated yet.
+  When the generated `frb_generated` module is added, the crate-level `forbid(unsafe_code)` has to
+  become `deny(unsafe_code)` with an `allow` on that module only, because the generated FFI code
+  uses `unsafe` and `#[no_mangle]`.
 
 ## 12. Phase plan (week counts are estimates for focused solo work)
 
