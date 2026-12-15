@@ -12,6 +12,18 @@ aims to follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - GitHub Pages deployment of the web checker (`.github/workflows/pages.yml`), at
   <https://auwalrg8.github.io/shorguard/>. It builds `web/pkg` in CI and publishes only the files the page loads.
 
+### Fixed
+
+- A valid extended public key that happens to contain the letters `xprv`, `tprv` and so on (roughly 1 in
+  1,000 keys) was refused as a private key. The check now decodes each base58 run and refuses only
+  keys with a private-key version (xprv, tprv, yprv, zprv, uprv, vprv and the Yprv, Zprv, Uprv, Vprv
+  variants). Truncated or damaged strings that start with a private-key prefix are still refused.
+- The iOS and macOS podspecs force-loaded `libshorguard.a` instead of `libshorguard_dart.a`.
+- `SPEC.md` and the READMEs named the Dart crate `shorguard-dart`; it is `shorguard_dart`.
+
+Thanks to Mounir R'Quiba (btcmigrationkit.com) for the report and for running Shorguard against
+103 known-answer outputs, all of which matched.
+
 ### Changed
 
 - The Dart crate moved from `crates/shorguard-dart` to `dart/rust`, inside the Flutter package,

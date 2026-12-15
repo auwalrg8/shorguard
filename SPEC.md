@@ -470,7 +470,7 @@ derives the needed public keys itself and passes only public scripts or public k
 
 | Target | Crate | Tool | Shape |
 | --- | --- | --- | --- |
-| Dart / Flutter | `dart/rust` (crate `shorguard-dart`) | flutter_rust_bridge 2.x (2.13.0 on crates.io at time of writing) | Functions take and return JSON strings: `classify_json(request_json) -> report_json`. Keeps the bridge surface tiny and stable. |
+| Dart / Flutter | `dart/rust` (crate `shorguard_dart`) | flutter_rust_bridge 2.x (2.13.0 on crates.io at time of writing) | Functions take and return JSON strings: `classify_json(request_json) -> report_json`. Keeps the bridge surface tiny and stable. |
 | Browser | `crates/shorguard-wasm` | wasm-bindgen (0.2.130 on crates.io at time of writing) | Same JSON-in / JSON-out functions. All work happens in the browser. No fetch. |
 | CLI | `crates/shorguard-cli` | `clap` 4 (built) | `shorguard check [INPUT]... [--file PATH] [--evidence file.json] [--json]`; builds a `ReportRequest` and prints the report. See README "Usage". |
 
@@ -482,7 +482,7 @@ Status (phase 2):
   `request_from_text(text, network, descriptor_range)`, which turns pasted lines into a request
   with the CLI's detection rules. Errors are thrown as strings. The crate uses no browser API.
   `web/` holds a static offline checker page built on it.
-- Dart / Flutter: built. The crate `shorguard-dart` in `dart/rust` exposes `api::classify_json`
+- Dart / Flutter: built. The crate `shorguard_dart` in `dart/rust` exposes `api::classify_json`
   and `api::core_version`; flutter_rust_bridge 2.13.0 generated `src/frb_generated.rs` and the
   Dart API in `dart/lib/src/rust/`. `dart/` is a Flutter FFI plugin (package `shorguard`) that
   builds the crate with cargokit. The crate lives inside the package so that it ships on
