@@ -1,6 +1,8 @@
 # Shorguard
 
 [![CI](https://github.com/auwalrg8/shorguard/actions/workflows/ci.yml/badge.svg)](https://github.com/auwalrg8/shorguard/actions/workflows/ci.yml)
+[![crates.io](https://img.shields.io/crates/v/shorguard)](https://crates.io/crates/shorguard)
+[![pub package](https://img.shields.io/pub/v/shorguard)](https://pub.dev/packages/shorguard)
 
 Shorguard is an open-source toolkit that checks whether the public key protecting a Bitcoin output has
 already been published on the blockchain. It follows the four exposure levels of the draft BIP-362
@@ -96,13 +98,31 @@ Phase 2 bindings (0.2.0):
 | `dart/` Flutter plugin (Rust side `dart/rust`): `classifyJson`, `coreVersion` (flutter_rust_bridge 2.13.0) | Built. Dart bindings generated and tested with `flutter test` against the native library on Windows; CI runs them on Linux. Not yet built into an Android or iOS app. See [`dart/README.md`](dart/README.md). |
 | UTXO set input, published-key index | Planned. |
 
-The core crate `shorguard` 0.2.0 is on crates.io. The Dart package is prepared for pub.dev
-(`flutter pub publish --dry-run` passes) but not published yet. The CLI and WebAssembly crates
-are not published.
+The core crate `shorguard` 0.2.0 is on crates.io
+([crates.io/crates/shorguard](https://crates.io/crates/shorguard)), and the Dart package
+`shorguard` 0.2.0 is on pub.dev ([pub.dev/packages/shorguard](https://pub.dev/packages/shorguard)).
+The CLI and WebAssembly crates are not published to a registry. Prebuilt CLI binaries are attached to
+the [GitHub releases](https://github.com/auwalrg8/shorguard/releases).
+
+Install (version 0.2.0):
+
+```toml
+# Cargo.toml (Rust)
+[dependencies]
+shorguard = "0.2.0"
+```
+
+```yaml
+# pubspec.yaml (Dart / Flutter)
+dependencies:
+  shorguard: ^0.2.0
+```
 
 ## Usage
 
-The CLI is not published yet. Build it from this repository (Rust 1.85 or newer):
+The CLI is not published to crates.io. Download a prebuilt binary from the
+[GitHub releases](https://github.com/auwalrg8/shorguard/releases), or build it from this repository
+(Rust 1.85 or newer):
 
 ```sh
 cargo build --release -p shorguard-cli     # binary: target/release/shorguard

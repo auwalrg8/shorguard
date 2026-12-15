@@ -18,7 +18,7 @@ aims to follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   so that it ships on pub.dev. It no longer inherits from the workspace and depends on
   `shorguard` 0.2.0 from crates.io; the root `Cargo.toml` patches that to the local core.
 - `dart/` is ready for pub.dev: `LICENSE`, `CHANGELOG.md`, topics and issue tracker added,
-  `publish_to: none` removed. `flutter pub publish --dry-run` passes. Not published yet.
+  `publish_to: none` removed. `flutter pub publish --dry-run` passes. Published to pub.dev as 0.2.0.
 - Web checker redesign (`web/`):
   - Layout is mobile first, with one spacing scale, system fonts and no outside assets. The
     Bitcoin orange accent is used only for the main action and the illustration.
