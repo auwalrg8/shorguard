@@ -11,6 +11,8 @@ aims to follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 - GitHub Pages deployment of the web checker (`.github/workflows/pages.yml`), at
   <https://auwalrg8.github.io/shorguard/>. It builds `web/pkg` in CI and publishes only the files the page loads.
+- A cross-check against BTC Migration Kit's 103 known-answer outputs at block 975,019
+  (`vectors/cross-check/btc-migration-kit-975019/`, run by `crates/shorguard/tests/cross_check.rs`).
 
 ### Fixed
 
