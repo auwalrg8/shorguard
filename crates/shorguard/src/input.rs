@@ -203,6 +203,61 @@ fn extended_key_to_descriptor(key: &str, network: Network) -> Result<String, Inp
     Ok((kind.template)(&format!("{normalized}/<0;1>/*")))
 }
 
+/// SLIP-132 version bytes of extended PRIVATE keys (BIP 32 and SLIP-132 table), with their prefix.
+const PRIVATE_KEY_VERSIONS: &[([u8; 4], &str)] = &[
+    ([0x04, 0x88, 0xad, 0xe4], "xprv"),
+    ([0x04, 0x35, 0x83, 0x94], "tprv"),
+    ([0x04, 0x9d, 0x78, 0x78], "yprv"),
+    ([0x04, 0xb2, 0x43, 0x0c], "zprv"),
+    ([0x02, 0x95, 0xb0, 0x05], "Yprv"),
+    ([0x02, 0xaa, 0x7a, 0x99], "Zprv"),
+    ([0x04, 0x4a, 0x4e, 0x28], "uprv"),
+    ([0x04, 0x5f, 0x18, 0xbc], "vprv"),
+    ([0x02, 0x42, 0x85, 0xb5], "Uprv"),
+    ([0x02, 0x57, 0x50, 0x48], "Vprv"),
+];
+
+fn is_base58_char(c: char) -> bool {
+    c.is_ascii_alphanumeric() && !matches!(c, '0' | 'O' | 'I' | 'l')
+}
+
+/// Refuse extended private keys anywhere in the input.
+///
+/// Each base58 run is decoded as base58check and refused only when its four version bytes are a
+/// private-key version. A valid extended public key that merely contains the letters "xprv" is
+/// not refused. A run that starts with a private-key prefix but does not decode (truncated or
+/// mistyped) is still refused, because it is most likely a damaged private key.
+fn refuse_private_keys(text: &str) -> Result<(), InputError> {
+    let refuse = || {
+        InputError::Invalid(
+            "private keys are not accepted; supply public descriptors or extended public keys only"
+                .into(),
+        )
+    };
+    for run in text.split(|c: char| !is_base58_char(c)) {
+        if run.len() < 4 {
+            continue;
+        }
+        match base58::decode_check(run) {
+            Ok(data) => {
+                if data.len() >= 4 && PRIVATE_KEY_VERSIONS.iter().any(|(v, _)| data[..4] == *v) {
+                    return Err(refuse());
+                }
+            }
+            Err(_) => {
+                let head = &run[..4];
+                if PRIVATE_KEY_VERSIONS
+                    .iter()
+                    .any(|(_, p)| head.eq_ignore_ascii_case(p))
+                {
+                    return Err(refuse());
+                }
+            }
+        }
+    }
+    Ok(())
+}
+
 /// Derive output scripts from a descriptor or bare extended public key, locally.
 ///
 /// - A multipath descriptor (`/<0;1>/*`) yields each chain; a bare `xpub`/`ypub`/`zpub` (and
@@ -214,16 +269,7 @@ pub fn derive_descriptor_outputs(
     range: u32,
 ) -> Result<Vec<OutputRef>, InputError> {
     let text = input.descriptor.trim();
-    let lower = text.to_ascii_lowercase();
-    if ["xprv", "tprv", "yprv", "zprv", "uprv", "vprv"]
-        .iter()
-        .any(|p| lower.contains(p))
-    {
-        return Err(InputError::Invalid(
-            "private keys are not accepted; supply public descriptors or extended public keys only"
-                .into(),
-        ));
-    }
+    refuse_private_keys(text)?;
     let descriptor_text = if text.contains('(') {
         text.to_string()
     } else {
@@ -284,6 +330,7 @@ pub fn derive_descriptor_outputs(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use bitcoin::bip32::{Xpriv, Xpub};
 
     #[test]
     fn mainnet_addresses() {
@@ -442,5 +489,135 @@ mod tests {
         )
         .unwrap_err();
         assert!(err.to_string().contains("private keys are not accepted"));
+    }
+
+    /// Real extended keys built from deterministic seeds: 16 bytes, eight zero bytes then the
+    /// index as a big-endian u64.
+    fn seed(i: u64) -> [u8; 16] {
+        let mut s = [0u8; 16];
+        s[8..].copy_from_slice(&i.to_be_bytes());
+        s
+    }
+
+    fn with_version(key: &str, version: [u8; 4]) -> String {
+        let mut d = base58::decode_check(key).unwrap();
+        d[..4].copy_from_slice(&version);
+        base58::encode_check(&d)
+    }
+
+    fn derive(text: &str, network: Network) -> Result<Vec<OutputRef>, InputError> {
+        derive_descriptor_outputs(
+            &DescriptorInput {
+                descriptor: text.into(),
+                network,
+            },
+            1,
+        )
+    }
+
+    #[test]
+    fn private_key_versions_match_their_prefixes() {
+        // Encoding 78 zero bytes under a version gives a string that starts with the SLIP-132
+        // prefix, which cross-checks each version constant against its name.
+        for (version, prefix) in PRIVATE_KEY_VERSIONS {
+            let mut data = vec![0u8; 78];
+            data[..4].copy_from_slice(version);
+            assert!(
+                base58::encode_check(&data).starts_with(prefix),
+                "{prefix} does not match version {version:02x?}"
+            );
+        }
+    }
+
+    #[test]
+    fn xpub_containing_private_prefix_letters_is_accepted() {
+        // Found by searching seeds (seed(i) above, Xpriv::new_master then Xpub::from_priv) for an
+        // xpub whose text contains "xprv". This is seed(14859). The old substring check refused it.
+        let xpub = "xpub661MyMwAqRbcFyXRPBJCjjRkykvnhGSRib2ScqRJAFdeeNHeULxprvKeqwzwBCdsbgPY6wr5WdGhdeKxvtPmVzQCBKbskXTXqL151bS81QK";
+        assert!(xpub.contains("xprv"));
+        let xkey = Xpriv::new_master(bitcoin::NetworkKind::Main, &seed(14859)).unwrap();
+        let secp = bitcoin::secp256k1::Secp256k1::new();
+        assert_eq!(Xpub::from_priv(&secp, &xkey).to_string(), xpub);
+        // Bare, inside a descriptor, and with an origin.
+        assert_eq!(derive(xpub, Network::Bitcoin).unwrap().len(), 2);
+        assert_eq!(
+            derive(&format!("wpkh({xpub}/0/*)"), Network::Bitcoin)
+                .unwrap()
+                .len(),
+            1
+        );
+        assert_eq!(
+            derive(
+                &format!("wpkh([d34db33f/84h/0h/0h]{xpub}/<0;1>/*)"),
+                Network::Bitcoin
+            )
+            .unwrap()
+            .len(),
+            2
+        );
+    }
+
+    #[test]
+    fn tpub_containing_tprv_is_accepted() {
+        // seed(189691) as a testnet tpub contains "tprv".
+        let tpub = "tpubD6NzVbkrYhZ4XaKcLGQnbbKpJwMUrr2efx6fhhodCvQ4XCr3XVTGQtei9Y5e4Ptprv1ZzRrwHsdCQ6qJE1Q1WHGYzkiuDa9SQVvqCVKMfiD";
+        assert!(tpub.contains("tprv"));
+        let xkey = Xpriv::new_master(bitcoin::NetworkKind::Test, &seed(189691)).unwrap();
+        let secp = bitcoin::secp256k1::Secp256k1::new();
+        assert_eq!(Xpub::from_priv(&secp, &xkey).to_string(), tpub);
+        assert_eq!(derive(tpub, Network::Testnet).unwrap().len(), 2);
+    }
+
+    #[test]
+    fn real_private_keys_are_refused_in_every_version() {
+        let main = Xpriv::new_master(bitcoin::NetworkKind::Main, &seed(1)).unwrap();
+        let test = Xpriv::new_master(bitcoin::NetworkKind::Test, &seed(1)).unwrap();
+        let mut keys = vec![main.to_string(), test.to_string()];
+        for (version, _) in PRIVATE_KEY_VERSIONS {
+            keys.push(with_version(&main.to_string(), *version));
+        }
+        for key in keys {
+            for text in [
+                key.clone(),
+                format!("wpkh({key}/0/*)"),
+                format!("wpkh([d34db33f/84h/0h/0h]{key}/<0;1>/*)"),
+                format!("  {key}  "),
+            ] {
+                let err = derive(&text, Network::Bitcoin).unwrap_err();
+                assert!(
+                    err.to_string().contains("private keys are not accepted"),
+                    "{text}"
+                );
+                assert!(!err.to_string().contains(&key[..12]));
+            }
+        }
+        // The prefixes really are the expected ones.
+        assert!(main.to_string().starts_with("xprv"));
+        assert!(test.to_string().starts_with("tprv"));
+        assert!(with_version(&main.to_string(), [0x04, 0xb2, 0x43, 0x0c]).starts_with("zprv"));
+    }
+
+    #[test]
+    fn malformed_extended_keys_are_handled() {
+        let main = Xpriv::new_master(bitcoin::NetworkKind::Main, &seed(1)).unwrap();
+        let xprv = main.to_string();
+        // A private key with a damaged checksum or cut short is still refused.
+        let mut damaged = xprv.clone();
+        damaged.pop();
+        damaged.push(if xprv.ends_with('2') { '3' } else { '2' });
+        for text in [damaged.as_str(), &xprv[..40], "xprv9s21ZrQH143K"] {
+            let err = derive(text, Network::Bitcoin).unwrap_err();
+            assert!(err.to_string().contains("private keys are not accepted"));
+        }
+        // A damaged public key is an ordinary error, not a private-key refusal.
+        let xpub = Xpub::from_priv(&bitcoin::secp256k1::Secp256k1::new(), &main).to_string();
+        let mut bad = xpub.clone();
+        bad.pop();
+        bad.push(if xpub.ends_with('2') { '3' } else { '2' });
+        let err = derive(&bad, Network::Bitcoin).unwrap_err();
+        assert!(err.to_string().contains("bad base58check"), "{err}");
+        // Non-base58 junk is not a private key either.
+        let err = derive("not a key", Network::Bitcoin).unwrap_err();
+        assert!(!err.to_string().contains("private keys"));
     }
 }

@@ -1,4 +1,4 @@
-# shorguard-dart
+# shorguard_dart
 
 Rust side of the Dart / Flutter bindings for the shorguard core. It lives inside the Flutter
 package ([`dart/`](../README.md)) so that it ships with it on pub.dev, and it depends on the
