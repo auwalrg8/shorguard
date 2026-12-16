@@ -118,6 +118,8 @@ dependencies:
   shorguard: ^0.2.1
 ```
 
+Shorguard was cross-checked against [BTC Migration Kit](https://btcmigrationkit.com)'s 103 known-answer mainnet outputs at block 975,019, with the same level on all 103. The data and the test are in [`vectors/cross-check/btc-migration-kit-975019/`](vectors/cross-check/btc-migration-kit-975019/). Thanks to Mounir R'Quiba for running the cross-check and contributing it in [#13](https://github.com/auwalrg8/shorguard/pull/13).
+
 ## Usage
 
 The CLI is not published to crates.io. Download a prebuilt binary from the
