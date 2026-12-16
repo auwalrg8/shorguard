@@ -10,7 +10,7 @@ out. Everything runs on the device; the package makes no network requests.
 
 ```yaml
 dependencies:
-  shorguard: ^0.2.0
+  shorguard: ^0.2.1
 ```
 
 Or from git, pinned to a commit or tag:

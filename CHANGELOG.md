@@ -7,6 +7,12 @@ aims to follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+Nothing yet.
+
+## [0.2.1]
+
+Prepared, not yet tagged or published. crates.io and pub.dev are still on 0.2.0.
+
 ### Added
 
 - GitHub Pages deployment of the web checker (`.github/workflows/pages.yml`), at
