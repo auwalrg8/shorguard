@@ -7,7 +7,9 @@ report (`schema/report-0.1.0.json`).
 
 Hosted copy: <https://auwalrg8.github.io/shorguard/>. `.github/workflows/pages.yml` builds the module and deploys
 `index.html`, `app.js`, `style.css`, `theme.js` and `pkg/` on each push to `main` that changes the
-page or the crates it uses. The host sees the visitor's IP address when the page is downloaded,
+page or the crates it uses. The same build also puts `shorguard-offline-checker.zip` on the site:
+those files, plus a short note. The page footer links to it as a download for running the checker
+locally. The host sees the visitor's IP address when the page is downloaded,
 like any website; what you paste or open stays in the tab. For no host at all, build and serve it
 locally as below.
 
@@ -44,6 +46,13 @@ on `secp256k1-sys`, which compiles C, so a clang that can target `wasm32` must b
 
 Browsers do not load ES modules or `.wasm` files from `file://` URLs, so the folder has to be
 served over `http://localhost`. Once loaded, the page works with the network disconnected.
+
+You can also download the zip from the hosted page, unzip it, and serve that folder:
+
+```sh
+python3 -m http.server -d . 8000
+# open http://localhost:8000
+```
 
 ## Input
 

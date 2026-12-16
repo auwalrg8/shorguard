@@ -15,4 +15,5 @@ else
   wasm-bindgen --target web --out-dir web/pkg \
     target/wasm32-unknown-unknown/release/shorguard_wasm.wasm
 fi
-echo "Built web/pkg. Serve web/ locally, for example: python3 -m http.server -d web 8000"
+python3 web/pack-offline-zip.py web
+echo "Built web/pkg and web/shorguard-offline-checker.zip. Serve web/ locally, for example: python3 -m http.server -d web 8000"

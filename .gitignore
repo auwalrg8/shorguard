@@ -2,3 +2,4 @@ target/
 
 # Built by web/build.sh
 /web/pkg/
+/web/shorguard-offline-checker.zip
