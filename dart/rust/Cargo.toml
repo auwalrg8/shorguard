@@ -5,7 +5,7 @@
 [package]
 name = "shorguard_dart"
 description = "Dart/Flutter (flutter_rust_bridge) bindings for shorguard: JSON in, JSON out, offline."
-version = "0.2.0"
+version = "0.2.1"
 edition = "2021"
 license = "MIT"
 repository = "https://github.com/auwalrg8/shorguard"
@@ -22,7 +22,7 @@ crate-type = ["cdylib", "staticlib", "rlib"]
 # Must equal the codegen version that produced src/frb_generated.rs and ../lib/src/rust, and the
 # flutter_rust_bridge version in ../pubspec.yaml.
 flutter_rust_bridge = "=2.13.0"
-shorguard = "0.2.0"
+shorguard = "0.2.1"
 
 [dev-dependencies]
 serde_json = "1.0"

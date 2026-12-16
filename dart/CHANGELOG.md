@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.2.1
 
 - Fix: the native library was built but not bundled into Flutter apps. cargokit names the
   expected artifact after the Cargo package (`libshorguard-dart.so`) while Cargo writes
@@ -9,6 +9,9 @@
 
 - Fix: the iOS and macOS podspecs still force-loaded `libshorguard.a`, but cargokit writes
   `libshorguard_dart.a`. Both podspecs now point at `libshorguard_dart.a`. Not yet verified in Xcode.
+
+- Changed: `rust/Cargo.toml` now depends on the `shorguard` 0.2.1 crate from crates.io, so the
+  package builds with the fixed private-key check.
 
 ## 0.2.0
 

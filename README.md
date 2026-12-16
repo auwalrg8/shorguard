@@ -104,18 +104,18 @@ The core crate `shorguard` 0.2.0 is on crates.io
 The CLI and WebAssembly crates are not published to a registry. Prebuilt CLI binaries are attached to
 the [GitHub releases](https://github.com/auwalrg8/shorguard/releases).
 
-Install (version 0.2.0):
+Install (version 0.2.1):
 
 ```toml
 # Cargo.toml (Rust)
 [dependencies]
-shorguard = "0.2.0"
+shorguard = "0.2.1"
 ```
 
 ```yaml
 # pubspec.yaml (Dart / Flutter)
 dependencies:
-  shorguard: ^0.2.0
+  shorguard: ^0.2.1
 ```
 
 ## Usage
@@ -156,7 +156,7 @@ key, which was published in block 0, so the P2PKH address of that key is `EXPOSE
 
 ```text
 $ shorguard check --evidence examples/evidence.json 1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa
-shorguard 0.2.0: public-key exposure report (offline)
+shorguard 0.2.1: public-key exposure report (offline)
 Rules: BIP-362 draft v0.8.0 (draft, not published (bitcoin/bips PR #2294))
 Network: bitcoin    Evaluated height: 979299
 Source: evidence_file (example: the genesis coinbase public key, published in block 0 (public
