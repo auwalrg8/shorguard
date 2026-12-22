@@ -12,11 +12,16 @@
 //! transactions passed through [`extract_evidence`].
 //!
 //! `NOT_EXPOSED` is never assigned: the draft says no deployed output type qualifies.
+//!
+//! Optionally, [`build_display`] maps each output to a wallet-UX [`DisplayLevel`] following the
+//! Bitcoin Design guide, "Quantum-ready wallet" ("Show exposure per coin"). The mapping is
+//! additive: it is not a BIP-362 level, not a risk score, and the report is unchanged.
 
 #![forbid(unsafe_code)]
 #![warn(missing_docs)]
 
 mod classify;
+mod display;
 mod evidence;
 mod extract;
 mod input;
@@ -26,6 +31,10 @@ mod report;
 mod script;
 
 pub use classify::{classify_output, Classification, Flag};
+pub use display::{
+    build_display, display_level, DisplayLabel, DisplayLevel, DisplayOutput, DisplayReport,
+    DisplaySummary, DISPLAY_DISCLAIMER, DISPLAY_MAPPING, DISPLAY_SOURCE, TAPROOT_NOTE,
+};
 pub use evidence::{ChainEvidence, Evidence, EvidenceFile, EvidenceProvider, RevealedLeaf};
 pub use extract::extract_evidence;
 pub use input::{

@@ -5,15 +5,16 @@ package ([`dart/`](../README.md)) so that it ships with it on pub.dev, and it de
 `shorguard` crate from crates.io. In this repository the root `Cargo.toml` patches that
 dependency to `crates/shorguard`.
 
-The surface is two functions in `src/api.rs`, JSON in and JSON out (SPEC.md section 11):
+The surface is three functions in `src/api.rs`, JSON in and JSON out (SPEC.md section 11):
 
 ```rust
 pub fn classify_json(request_json: String) -> Result<String, String>; // ReportRequest -> report
+pub fn display_json(request_json: String) -> Result<String, String>;  // ReportRequest -> wallet-UX labels (SPEC.md 8.1)
 pub fn core_version() -> String;
 ```
 
 The report follows `schema/report-0.1.0.json`, so the Dart side needs no mirror of the Rust
-types. Both functions are offline: no network code, no keys held, nothing stored.
+types. All functions are offline: no network code, no keys held, nothing stored.
 
 ## Generated code
 

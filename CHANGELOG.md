@@ -9,9 +9,31 @@ aims to follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 Nothing yet.
 
-## [0.2.1]
+## [0.2.2]
 
-Prepared, not yet tagged or published. crates.io and pub.dev are still on 0.2.0.
+### Added
+
+- An optional, additive wallet-UX display mapping on top of the BIP-362 levels, following the
+  Bitcoin Design guide, "Quantum-ready wallet", section "Show exposure per coin"
+  (<https://deploy-preview-1256--bitcoin-design-site.netlify.app/guide/quantum-ready-wallet/today/#show-exposure-per-coin>). Display levels: `NEEDS_ATTENTION`, `INFORMATIONAL`, `NONE`, `UNDETERMINED`.
+  P2PK and bare multisig need attention; a Taproot output is Informational (a neutral note) unless
+  the supplied data shows it spent or reused; hash-committed outputs need attention when their key
+  or script was revealed and are None with complete history; `UNDETERMINED` always stays
+  Undetermined. A display level is not a BIP-362 level and not a risk score. See the README,
+  "Wallet-UX display mapping", and `SPEC.md` section 8.1.
+  - Rust core: `build_display`, `display_level`, `DisplayLevel`, `DisplayReport`, `DisplayOutput`,
+    `DisplaySummary`, `DisplayLabel` and the `DISPLAY_*` / `TAPROOT_NOTE` constants.
+  - WebAssembly: `display_json(request_json)`. The web checker shows the label next to each
+    output's BIP-362 level, with the neutral Taproot note and a credit to the guide.
+  - Dart package: `displayJson(requestJson:)` and the `ShorguardDisplayLevel` enum.
+
+### Unchanged
+
+- The four BIP-362 levels, their reasons, action keys and classification logic, and the report
+  (`schema/report-0.1.0.json`): `build_report` / `classify_json` output is identical apart from
+  the tool version. The CLI output is unchanged.
+
+## [0.2.1]
 
 ### Added
 

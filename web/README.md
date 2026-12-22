@@ -82,12 +82,14 @@ Never paste seed words or private keys anyway.
 
 ## JavaScript API
 
-The module exports three functions (see `crates/shorguard-wasm/src/lib.rs`). Errors are thrown
+The module exports four functions (see `crates/shorguard-wasm/src/lib.rs`). Errors are thrown
 as strings.
 
 ```js
-import init, { classify_json, core_version, request_from_text } from "./pkg/shorguard_wasm.js";
+import init, { classify_json, core_version, display_json, request_from_text } from "./pkg/shorguard_wasm.js";
 await init();
 const request = request_from_text("1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa", "bitcoin", 20);
 const report = JSON.parse(classify_json(request));
+// Optional wallet-UX labels (Bitcoin Design guide), one per report output, same order.
+const display = JSON.parse(display_json(request));
 ```

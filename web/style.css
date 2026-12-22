@@ -409,6 +409,34 @@ input[type="number"] { width: 7rem; }
 }
 .empty { padding: var(--space-5) 0; text-align: center; }
 
+/* ---------- Wallet-UX labels (Bitcoin Design guide; optional, not BIP-362 levels) ---------- */
+.lvl { flex-wrap: wrap; row-gap: 4px; }
+.lvl-name { display: inline-flex; gap: var(--space-2); align-items: center; }
+.ux {
+  display: inline-flex; align-items: center; gap: 4px; font-size: 0.75rem; font-weight: 600; line-height: 1.4;
+  padding: 1px 8px; border-radius: 999px; border: 1px solid var(--border); white-space: nowrap;
+}
+.ux .ico, .lvl .ux .ico { width: 13px; height: 13px; color: inherit; }
+/* Needs attention: the attention colour, the only label that uses one. */
+.ux.ux-attn { color: var(--danger-ink); border-color: currentColor; }
+/* Informational: neutral on purpose, no warning colour. */
+.ux.ux-info { color: var(--text); background: var(--surface-2); border-color: var(--border-strong); font-weight: 500; }
+/* None: quiet. */
+.ux.ux-none { color: var(--muted); border-color: transparent; font-weight: 400; padding-left: 0; }
+/* Undetermined: explicit, neutral. */
+.ux.ux-undet { color: var(--muted); border-style: dashed; border-color: var(--border-strong); }
+.ux-note { font-size: var(--step--1); padding: var(--space-3); border-radius: var(--radius-s); border: 1px solid var(--border); }
+.ux-note.ux-info { background: var(--surface-2); }
+.ux-note.ux-attn { border-color: var(--danger-ink); }
+.ux-note.ux-undet { border-style: dashed; }
+.ux-summary { margin-top: var(--space-4); padding-top: var(--space-3); border-top: 1px dashed var(--border); display: grid; gap: 6px; }
+.ux-title { font-size: var(--step--1); font-weight: 600; margin-right: var(--space-2); }
+.ux-counts { display: inline-flex; flex-wrap: wrap; gap: 6px; vertical-align: middle; }
+.ux-guide { margin-top: var(--space-5); max-width: 70ch; display: grid; gap: var(--space-2); font-size: var(--step--1); color: var(--muted); }
+.ux-guide h3 { font-size: var(--step-0); color: var(--text); }
+.ux-guide ul { display: grid; gap: var(--space-2); padding: 0; list-style: none; }
+.ux-guide .ux { margin-right: var(--space-2); }
+
 /* ---------- Folds ---------- */
 .fold > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: var(--space-2); min-height: 32px; }
 .fold > summary::-webkit-details-marker { display: none; }

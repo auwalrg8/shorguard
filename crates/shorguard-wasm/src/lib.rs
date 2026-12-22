@@ -1,7 +1,9 @@
 //! Browser bindings for `shorguard` (SPEC.md section 11, "FFI and bindings").
 //!
 //! JSON in, JSON out: [`classify_json`] takes a `ReportRequest` as JSON and returns the report
-//! (`schema/report-0.1.0.json`). Everything runs inside the WebAssembly module. This crate uses
+//! (`schema/report-0.1.0.json`). [`display_json`] takes the same request and returns the
+//! optional wallet-UX display labels (Bitcoin Design "Quantum-ready wallet" guide), which are
+//! not BIP-362 levels and leave the report unchanged. Everything runs inside the WebAssembly module. This crate uses
 //! no browser API at all (no `web-sys`, no `js-sys`), so it cannot fetch, send or store
 //! anything.
 //!
@@ -11,7 +13,8 @@
 #![forbid(unsafe_code)]
 
 use shorguard::{
-    address_to_script, build_report, parse_raw_tx, Network, RawTxInput, ReportRequest,
+    address_to_script, build_display, build_report, parse_raw_tx, Network, RawTxInput,
+    ReportRequest,
 };
 use wasm_bindgen::prelude::wasm_bindgen;
 
@@ -24,6 +27,19 @@ pub fn classify_json(request_json: &str) -> Result<String, String> {
     let request = ReportRequest::from_json(request_json).map_err(|e| e.to_string())?;
     let report = build_report(&request).map_err(|e| e.to_string())?;
     Ok(report.to_json_pretty())
+}
+
+/// Map a report request given as JSON to the optional wallet-UX display labels and return the
+/// display report as pretty JSON (README, "Wallet-UX display mapping").
+///
+/// Takes the same request as [`classify_json`] and runs the same classification; the display
+/// report's `outputs` are in the same order as the report's. A display level is not a BIP-362
+/// level and not a risk score.
+#[wasm_bindgen]
+pub fn display_json(request_json: &str) -> Result<String, String> {
+    let request = ReportRequest::from_json(request_json).map_err(|e| e.to_string())?;
+    let display = build_display(&request).map_err(|e| e.to_string())?;
+    Ok(display.to_json_pretty())
 }
 
 /// Version of the underlying core crate.

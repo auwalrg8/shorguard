@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.2.2
+
+- Added: `displayJson(requestJson:)`, an optional wallet-UX display mapping on top of the BIP-362
+  levels, following the Bitcoin Design guide, "Quantum-ready wallet", section "Show exposure per
+  coin". It returns one label per report output (Needs attention, Informational, None,
+  Undetermined), in the same order. Not a BIP-362 level and not a risk score; the report and its
+  schema are unchanged.
+- Added: `ShorguardDisplayLevel`, a pure-Dart enum that parses the display codes and gives their
+  labels. Unknown codes parse as `undetermined`.
+- Changed: `rust/Cargo.toml` depends on the `shorguard` 0.2.2 crate.
+
 ## 0.2.1
 
 - Fix: the native library was built but not bundled into Flutter apps. cargokit names the
