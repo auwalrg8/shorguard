@@ -93,29 +93,29 @@ Phase 2 bindings (0.2.0):
 
 | Part | State |
 | --- | --- |
-| `shorguard-wasm`: `classify_json`, `core_version`, `request_from_text` via wasm-bindgen | Built. Tested natively; CI checks and builds it for `wasm32-unknown-unknown`. |
+| `shorguard-wasm`: `classify_json`, `display_json`, `core_version`, `request_from_text` via wasm-bindgen | Built. Tested natively; CI checks and builds it for `wasm32-unknown-unknown`. |
 | `web/` offline checker page | Built. Deployed to GitHub Pages at <https://auwalrg8.github.io/shorguard/> on each push to `main`; see [`web/README.md`](web/README.md). |
-| `dart/` Flutter plugin (Rust side `dart/rust`): `classifyJson`, `coreVersion` (flutter_rust_bridge 2.13.0) | Built. Dart bindings generated and tested with `flutter test` against the native library on Windows; CI runs them on Linux. Not yet built into an Android or iOS app. See [`dart/README.md`](dart/README.md). |
+| `dart/` Flutter plugin (Rust side `dart/rust`): `classifyJson`, `displayJson`, `coreVersion` (flutter_rust_bridge 2.13.0) | Built. Dart bindings generated and tested with `flutter test` against the native library on Windows; CI runs them on Linux. Not yet built into an Android or iOS app. See [`dart/README.md`](dart/README.md). |
 | UTXO set input, published-key index | Planned. |
 
-The core crate `shorguard` 0.2.0 is on crates.io
+The core crate `shorguard` 0.2.1 is on crates.io
 ([crates.io/crates/shorguard](https://crates.io/crates/shorguard)), and the Dart package
-`shorguard` 0.2.0 is on pub.dev ([pub.dev/packages/shorguard](https://pub.dev/packages/shorguard)).
+`shorguard` 0.2.1 is on pub.dev ([pub.dev/packages/shorguard](https://pub.dev/packages/shorguard)).
 The CLI and WebAssembly crates are not published to a registry. Prebuilt CLI binaries are attached to
 the [GitHub releases](https://github.com/auwalrg8/shorguard/releases).
 
-Install (version 0.2.1):
+Install (version 0.2.2):
 
 ```toml
 # Cargo.toml (Rust)
 [dependencies]
-shorguard = "0.2.1"
+shorguard = "0.2.2"
 ```
 
 ```yaml
 # pubspec.yaml (Dart / Flutter)
 dependencies:
-  shorguard: ^0.2.1
+  shorguard: ^0.2.2
 ```
 
 Shorguard was cross-checked against [BTC Migration Kit](https://btcmigrationkit.com)'s 103 known-answer mainnet outputs at block 975,019, with the same level on all 103. The data and the test are in [`vectors/cross-check/btc-migration-kit-975019/`](vectors/cross-check/btc-migration-kit-975019/). Thanks to Mounir R'Quiba for running the cross-check and contributing it in [#13](https://github.com/auwalrg8/shorguard/pull/13).
@@ -158,7 +158,7 @@ key, which was published in block 0, so the P2PKH address of that key is `EXPOSE
 
 ```text
 $ shorguard check --evidence examples/evidence.json 1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa
-shorguard 0.2.1: public-key exposure report (offline)
+shorguard 0.2.2: public-key exposure report (offline)
 Rules: BIP-362 draft v0.8.0 (draft, not published (bitcoin/bips PR #2294))
 Network: bitcoin    Evaluated height: 979299
 Source: evidence_file (example: the genesis coinbase public key, published in block 0 (public
@@ -273,6 +273,72 @@ final report = jsonDecode(await classifyJson(requestJson: jsonEncode({'addresses
 ```
 
 See [`dart/README.md`](dart/README.md).
+
+## Wallet-UX display mapping
+
+Optional, since 0.2.2. Next to the BIP-362 level, Shorguard can suggest the label a wallet could
+show for each coin, following the Bitcoin Design guide, "Quantum-ready wallet", section
+["Show exposure per coin"](https://deploy-preview-1256--bitcoin-design-site.netlify.app/guide/quantum-ready-wallet/today/#show-exposure-per-coin). The mapping is additive: the four BIP-362 levels, their
+reasons and action keys, and the report (`schema/report-0.1.0.json`) are unchanged. A display
+label is not a BIP-362 level and not a risk score.
+
+| Output | BIP-362 level | Display level | Label |
+| --- | --- | --- | --- |
+| Any type, including unrecognized types, invalid public keys and incomplete history | `UNDETERMINED` | `UNDETERMINED` | Undetermined (never collapsed into None) |
+| P2PK, bare multisig | `EXPOSED_AT_REST` | `NEEDS_ATTENTION` | Needs attention |
+| P2TR, the supplied data shows it spent or its key/script reused | `EXPOSED_AT_REST` | `NEEDS_ATTENTION` | Needs attention |
+| P2TR, otherwise | `EXPOSED_AT_REST` | `INFORMATIONAL` | Informational (neutral note, no warning) |
+| P2PKH, P2WPKH, P2SH, P2WSH, P2MR: key or script revealed by an earlier spend or reuse | `EXPOSED_AT_REST` | `NEEDS_ATTENTION` | Needs attention |
+| P2PKH, P2WPKH, P2SH, P2WSH, P2MR: complete history, nothing revealed | `EXPOSED_ON_SPEND` | `NONE` | None |
+| Any type | `NOT_EXPOSED` | `NONE` | None |
+| Any other combination | | `UNDETERMINED` | Undetermined (fail closed) |
+
+A P2TR output counts as spent or reused only on this evidence: a positive `own_spend_counts` entry
+for its exact `scriptPubKey`; a supplied raw transaction with an input whose prevout script is its
+`scriptPubKey`; or a revealed leaf whose leaf or branch hash equals its 32-byte witness program.
+Raw transactions publish the output key of every P2TR *output* they create; that alone is not
+evidence of a spend.
+
+The Informational note, adapted from the guide: "Taproot addresses show their public key on the
+blockchain. A future bitcoin upgrade may make it possible to protect coins like this one without
+moving them. There's nothing you need to do right now."
+
+API: `shorguard::build_display(&request)` (Rust), `display_json(request_json)` (WebAssembly),
+`displayJson(requestJson:)` and `ShorguardDisplayLevel` (Dart). They take the same request as the
+report and return a separate display report, with one entry per report output in the same order:
+
+```json
+{
+  "mapping": "bitcoin-design-quantum-ready-wallet",
+  "source": "Bitcoin Design guide, \"Quantum-ready wallet\", section \"Show exposure per coin\" (https://...)",
+  "disclaimer": "Optional wallet-UX display mapping. Display labels are not BIP-362 levels and not a risk score; the BIP-362 level stays the classification.",
+  "tool_version": "0.2.2",
+  "labels": {
+    "NEEDS_ATTENTION": { "label": "Needs attention", "note": "..." },
+    "INFORMATIONAL": { "label": "Informational", "note": "Taproot addresses show their public key ..." },
+    "NONE": { "label": "None", "note": "..." },
+    "UNDETERMINED": { "label": "Undetermined", "note": "..." }
+  },
+  "outputs": [
+    {
+      "index": 0,
+      "outpoint": null,
+      "script_pubkey": "5120...",
+      "address": "bc1p...",
+      "output_type": "p2tr",
+      "level": "EXPOSED_AT_REST",
+      "display_level": "INFORMATIONAL",
+      "label": "Informational",
+      "note": "Taproot addresses show their public key on the blockchain. ...",
+      "taproot_spent_or_reused": false
+    }
+  ],
+  "summary": { "NEEDS_ATTENTION": 0, "INFORMATIONAL": 1, "NONE": 0, "UNDETERMINED": 0 }
+}
+```
+
+`taproot_spent_or_reused` is `null` for every type but P2TR. The web checker shows the label next
+to each output's level. The CLI output is unchanged.
 
 ## Honest limits
 

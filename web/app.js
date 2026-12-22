@@ -2,7 +2,7 @@
 // every classification locally. This file makes no network requests: the only load is the
 // module's own .wasm file, from this folder. Report strings are always inserted as text, never
 // parsed as HTML.
-import init, { classify_json, core_version, request_from_text } from "./pkg/shorguard_wasm.js";
+import init, { classify_json, core_version, display_json, request_from_text } from "./pkg/shorguard_wasm.js";
 
 const $ = (id) => document.getElementById(id);
 
@@ -31,6 +31,17 @@ const LEVELS = [
   },
 ];
 const LEVEL_BY_CODE = Object.fromEntries(LEVELS.map((l) => [l.code, l]));
+
+// Optional wallet-UX labels (Bitcoin Design guide, "Quantum-ready wallet", "Show exposure per
+// coin"). Shown next to the BIP-362 level, never instead of it: they are not BIP-362 levels and
+// not a risk score. Label and note text come from the engine's display_json.
+const UX = {
+  NEEDS_ATTENTION: { cls: "ux-attn", icon: "i-alert" },
+  INFORMATIONAL: { cls: "ux-info", icon: null },
+  NONE: { cls: "ux-none", icon: null },
+  UNDETERMINED: { cls: "ux-undet", icon: "i-help" },
+};
+const UX_ORDER = ["NEEDS_ATTENTION", "INFORMATIONAL", "NONE", "UNDETERMINED"];
 
 const ACTIONS = { MIGRATE: "Migrate", SWEEP_WHEN_SPENDING: "Sweep when spending", NONE: "None" };
 
@@ -326,6 +337,7 @@ function showError(message) {
 
 let report = null;
 let lastJson = null;
+let display = null; // The display report, aligned with report.outputs; null if unavailable.
 const view = { level: null, query: "" };
 
 async function check() {
@@ -337,8 +349,15 @@ async function check() {
   // Let the button repaint before the (synchronous) classification runs.
   await new Promise((r) => requestAnimationFrame(() => setTimeout(r, 0)));
   try {
-    lastJson = classify_json(buildRequest());
+    const requestJson = buildRequest();
+    lastJson = classify_json(requestJson);
     report = JSON.parse(lastJson);
+    try {
+      display = JSON.parse(display_json(requestJson));
+      if (display.outputs?.length !== report.outputs.length) display = null;
+    } catch (_) {
+      display = null; // The labels are optional; the BIP-362 report stands on its own.
+    }
     view.level = null;
     view.query = "";
     $("search").value = "";
@@ -415,6 +434,8 @@ function renderReport() {
     );
   }));
 
+  renderUxSummary();
+
   const listItems = (id, items) => $(id).replaceChildren(...items.map((t) => h("li", {}, t)));
   listItems("counted", report.counted);
   listItems("not-counted", report.not_counted);
@@ -423,6 +444,26 @@ function renderReport() {
 
   renderSummaryState();
   renderOutputs();
+}
+
+function renderUxSummary() {
+  const box = $("ux-summary");
+  if (!display) { box.hidden = true; return; }
+  const parts = UX_ORDER.filter((code) => display.summary[code] > 0).map((code) =>
+    h("span", { class: `ux ${UX[code].cls}` }, `${display.summary[code]} ${display.labels[code].label}`));
+  $("ux-counts").replaceChildren(...parts);
+  $("ux-disclaimer").textContent = display.disclaimer;
+  box.hidden = report.outputs.length === 0;
+}
+
+/** The wallet-UX badge of one output, or null without a display report. */
+function uxBadge(d) {
+  if (!d) return null;
+  const u = UX[d.display_level] ?? UX.UNDETERMINED;
+  return h("span", { class: `ux ${u.cls}`, title: "Wallet-UX label (Bitcoin Design guide). Not a BIP-362 level." },
+    u.icon ? icon(u.icon) : null,
+    h("span", { class: "visually-hidden" }, "Wallet-UX label: "),
+    d.label);
 }
 
 function renderSummaryState() {
@@ -435,6 +476,7 @@ function renderSummaryState() {
 
 function outputRow(o, index) {
   const l = LEVEL_BY_CODE[o.level];
+  const d = display?.outputs[index];
   const where = o.address ?? (o.outpoint ? `${o.outpoint.txid}:${o.outpoint.vout}` : o.script_pubkey);
   const action = ACTIONS[o.action_key] ?? o.action_key;
 
@@ -451,6 +493,10 @@ function outputRow(o, index) {
   row("scriptPubKey", o.script_pubkey, true);
   if (o.outpoint) row("Outpoint", `${o.outpoint.txid}:${o.outpoint.vout}`, true);
   row("Type", o.output_type);
+  if (d) {
+    kv.push(h("dt", {}, "Wallet-UX label"),
+      h("dd", {}, h("span", {}, uxBadge(d), " ", h("span", { class: "hint" }, "Bitcoin Design guide, not a BIP-362 level"))));
+  }
   if (o.value_sat != null) row("Value", `${o.value_sat.toLocaleString("en-US")} sat`);
   kv.push(h("dt", {}, "Reason codes"),
     h("dd", {}, h("span", {}, ...o.reasons.map((r) => h("span", { class: "tag" }, r)),
@@ -458,7 +504,7 @@ function outputRow(o, index) {
 
   return h("details", { class: `out ${l.cls}`, "data-index": index },
     h("summary", { class: "out-row-grid" },
-      h("span", { class: "lvl" }, icon(l.icon), l.name),
+      h("span", { class: "lvl" }, h("span", { class: "lvl-name" }, icon(l.icon), l.name), uxBadge(d)),
       h("span", { class: "addr", title: where }, shortMid(where, 18, 14)),
       h("span", { class: "otype" }, o.output_type),
       h("span", { class: "oaction" }, action),
@@ -471,6 +517,10 @@ function outputRow(o, index) {
         ...o.flags.map((f) => h("p", {}, FLAGS[f] ?? f)),
         h("p", { class: "why-action" }, l.action),
       ),
+      d && d.display_level !== "NONE"
+        ? h("p", { class: `ux-note ${(UX[d.display_level] ?? UX.UNDETERMINED).cls}` },
+          h("b", {}, `${d.label}: `), d.note)
+        : null,
       h("dl", { class: "kv" }, ...kv),
     ),
   );
@@ -481,7 +531,7 @@ function renderOutputs() {
   const matches = report.outputs
     .map((o, i) => [o, i])
     .filter(([o]) => !view.level || o.level === view.level)
-    .filter(([o]) => !q || [o.address, o.script_pubkey, o.output_type, o.outpoint?.txid]
+    .filter(([o, i]) => !q || [o.address, o.script_pubkey, o.output_type, o.outpoint?.txid, display?.outputs[i]?.label]
       .some((v) => v && v.toLowerCase().includes(q)));
   const LIMIT = 500;
   $("outputs").replaceChildren(...matches.slice(0, LIMIT).map(([o, i]) => outputRow(o, i)));

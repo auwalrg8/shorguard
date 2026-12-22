@@ -187,6 +187,12 @@
       </div>
       <div id="segbar" class="segbar" role="group" aria-label="Share of outputs per level. Select a level to filter."></div>
       <div id="tiles" class="tiles" role="group" aria-label="Filter by level"></div>
+      <div id="ux-summary" class="ux-summary" hidden>
+        <p><span class="ux-title">Wallet-UX labels</span> <span id="ux-counts" class="ux-counts"></span></p>
+        <p class="hint"><span id="ux-disclaimer"></span> The labels follow the Bitcoin Design
+          guide's <a href="https://deploy-preview-1256--bitcoin-design-site.netlify.app/guide/quantum-ready-wallet/today/#show-exposure-per-coin"
+          target="_blank" rel="noopener noreferrer">"Quantum-ready wallet", "Show exposure per coin"</a>.</p>
+      </div>
     </div>
 
     <div class="card">
@@ -230,6 +236,20 @@
   <section class="wrap guide" aria-labelledby="guide-title">
     <h2 id="guide-title">Reading the four levels</h2>
     <div id="guide" class="guide-grid"></div>
+    <div id="ux-guide" class="ux-guide">
+      <h3>Wallet-UX labels (optional)</h3>
+      <p>Next to each BIP-362 level, the checker shows a label a wallet could display, following
+        the Bitcoin Design guide, "Quantum-ready wallet", section "Show exposure per coin". The
+        labels are not BIP-362 levels and not a risk score; the level stays the classification.</p>
+      <ul>
+        <li><span class="ux ux-attn">Needs attention</span> P2PK, bare multisig, a Taproot output the
+          data shows spent or reused, or a hash-committed output whose key an earlier spend or reuse revealed.</li>
+        <li><span class="ux ux-info">Informational</span> An unspent Taproot output: its key is in the
+          output itself. A neutral note, no warning.</li>
+        <li><span class="ux ux-none">None</span> Hash-committed output, complete history, key not yet revealed.</li>
+        <li><span class="ux ux-undet">Undetermined</span> Whenever the BIP-362 level is UNDETERMINED.</li>
+      </ul>
+    </div>
   </section>
 </main>
 

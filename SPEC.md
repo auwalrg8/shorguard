@@ -323,7 +323,7 @@ Schema version `0.1.0`. Field names are stable within a major schema version.
 ```json
 {
   "schema_version": "0.1.0",
-  "tool": { "name": "shorguard", "version": "0.2.1" },
+  "tool": { "name": "shorguard", "version": "0.2.2" },
   "rules": {
     "bip362_draft_version": "0.8.0",
     "bip362_status": "draft, not published (bitcoin/bips PR #2294)"
@@ -379,6 +379,32 @@ Rules for the report:
   never change `level`.
 - `NOT_EXPOSED` will appear in summaries with count 0 today, because no deployed type qualifies.
 - No seeds, private keys or xpubs are written to a report.
+
+### 8.1 Optional wallet-UX display mapping (0.2.2)
+
+Separate from the report, whose shape does not change. `build_display(&ReportRequest) ->
+Result<DisplayReport, ShorguardError>` (`crates/shorguard/src/display.rs`) runs the same
+classification as `build_report` and maps each output to a `DisplayLevel` (`NEEDS_ATTENTION`,
+`INFORMATIONAL`, `NONE`, `UNDETERMINED`), following the Bitcoin Design guide, "Quantum-ready
+wallet", section "Show exposure per coin" (https://deploy-preview-1256--bitcoin-design-site.netlify.app/guide/quantum-ready-wallet/today/#show-exposure-per-coin). A display level is not a BIP-362 level and
+not a risk score. `display_level(output_type, level, taproot_spent_or_reused)` is the pure mapping:
+
+1. `UNDETERMINED` -> `UNDETERMINED`, whatever the type.
+2. `NOT_EXPOSED` -> `NONE`.
+3. P2PK, bare multisig at `EXPOSED_AT_REST` -> `NEEDS_ATTENTION`.
+4. P2TR at `EXPOSED_AT_REST` -> `NEEDS_ATTENTION` if the supplied data shows it spent or its
+   key/script reused, else `INFORMATIONAL`. Evidence: `own_spend_counts` > 0 for the exact
+   `scriptPubKey`; an input of a supplied raw transaction whose prevout script is the
+   `scriptPubKey`; a revealed leaf whose leaf or branch hash equals the witness program. A P2TR
+   output of a supplied transaction is not evidence, although its key goes into the published keys.
+5. P2PKH, P2WPKH, P2SH, P2WSH, P2MR: `EXPOSED_AT_REST` -> `NEEDS_ATTENTION`, `EXPOSED_ON_SPEND` -> `NONE`.
+6. Anything else -> `UNDETERMINED` (fail closed).
+
+The display report has `mapping`, `source`, `disclaimer`, `tool_version`, `labels` (label and note
+per display level), `outputs` (one per report output, same order: `index`, `outpoint`,
+`script_pubkey`, `address`, `output_type`, the unchanged `level`, `display_level`, `label`, `note`,
+`taproot_spent_or_reused` (P2TR only, else `null`)) and `summary` (count per display level). The
+README shows an example.
 
 JSON Schema: `schema/report-0.1.0.json` (added in phase 1). `reasons` may also contain
 `invalid_public_key` and `complete_history_not_disclosed`; `sources[].kind` is `none`,
@@ -470,7 +496,7 @@ derives the needed public keys itself and passes only public scripts or public k
 
 | Target | Crate | Tool | Shape |
 | --- | --- | --- | --- |
-| Dart / Flutter | `dart/rust` (crate `shorguard_dart`) | flutter_rust_bridge 2.x (2.13.0 on crates.io at time of writing) | Functions take and return JSON strings: `classify_json(request_json) -> report_json`. Keeps the bridge surface tiny and stable. |
+| Dart / Flutter | `dart/rust` (crate `shorguard_dart`) | flutter_rust_bridge 2.x (2.13.0 on crates.io at time of writing) | Functions take and return JSON strings: `classify_json(request_json) -> report_json`, `display_json(request_json) -> display_json` (0.2.2, section 8.1). Keeps the bridge surface tiny and stable. |
 | Browser | `crates/shorguard-wasm` | wasm-bindgen (0.2.130 on crates.io at time of writing) | Same JSON-in / JSON-out functions. All work happens in the browser. No fetch. |
 | CLI | `crates/shorguard-cli` | `clap` 4 (built) | `shorguard check [INPUT]... [--file PATH] [--evidence file.json] [--json]`; builds a `ReportRequest` and prints the report. See README "Usage". |
 
@@ -478,12 +504,13 @@ Why JSON at the boundary: it avoids mirroring every Rust type in Dart and JS, an
 the contract. Both bindings parse the request with `ReportRequest::from_json`.
 
 Status (phase 2):
-- Browser: built. Exports `classify_json(request_json)`, `core_version()` and one helper,
+- Browser: built. Exports `classify_json(request_json)`, `display_json(request_json)` (the
+  optional wallet-UX labels of section 8.1, since 0.2.2), `core_version()` and one helper,
   `request_from_text(text, network, descriptor_range)`, which turns pasted lines into a request
   with the CLI's detection rules. Errors are thrown as strings. The crate uses no browser API.
   `web/` holds a static offline checker page built on it.
-- Dart / Flutter: built. The crate `shorguard_dart` in `dart/rust` exposes `api::classify_json`
-  and `api::core_version`; flutter_rust_bridge 2.13.0 generated `src/frb_generated.rs` and the
+- Dart / Flutter: built. The crate `shorguard_dart` in `dart/rust` exposes `api::classify_json`,
+  `api::display_json` (since 0.2.2) and `api::core_version`; flutter_rust_bridge 2.13.0 generated `src/frb_generated.rs` and the
   Dart API in `dart/lib/src/rust/`. `dart/` is a Flutter FFI plugin (package `shorguard`) that
   builds the crate with cargokit. The crate lives inside the package so that it ships on
   pub.dev, and depends on `shorguard` from crates.io (patched to the local core in the

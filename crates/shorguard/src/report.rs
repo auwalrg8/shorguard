@@ -1,7 +1,7 @@
 //! Report types and builder. The JSON shape is defined in `SPEC.md` section 8 and
 //! `schema/report-0.1.0.json`.
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 
 use bitcoin::ScriptBuf;
 use serde::{Deserialize, Serialize};
@@ -272,6 +272,18 @@ struct Pending {
 
 /// Build a report for a request. Offline: uses only what the request contains.
 pub fn build_report(request: &ReportRequest) -> Result<Report, ShorguardError> {
+    build_report_with_signals(request).map(|(report, _)| report)
+}
+
+/// [`build_report`], plus one flag per report output (same order) used only by the optional
+/// display mapping: for a P2TR output, true when the supplied data shows it was spent or its
+/// key/script reused (a positive `own_spend_counts` entry, a supplied raw transaction input
+/// whose prevout script is this `scriptPubKey`, or a revealed leaf whose leaf or branch hash is
+/// its witness program). Always false for other types. The report is the one `build_report`
+/// returns.
+pub(crate) fn build_report_with_signals(
+    request: &ReportRequest,
+) -> Result<(Report, Vec<bool>), ShorguardError> {
     let network = request.network;
     let file = request.evidence.clone().unwrap_or_default();
     let mut disclosures = ChainEvidence {
@@ -334,6 +346,8 @@ pub fn build_report(request: &ReportRequest) -> Result<Report, ShorguardError> {
         }
     }
     let (mut inputs_total, mut inputs_known) = (0usize, 0usize);
+    // scriptPubKeys spent by an input of a supplied transaction (display mapping only).
+    let mut spent_scripts: HashSet<Vec<u8>> = HashSet::new();
     for (i, (raw, tx)) in request.raw_txs.iter().zip(&txs).enumerate() {
         let given = raw.prevout_scripts();
         if !given.is_empty() && given.len() != tx.input.len() {
@@ -361,8 +375,9 @@ pub fn build_report(request: &ReportRequest) -> Result<Report, ShorguardError> {
                 _ => None,
             };
             let script = explicit.or_else(|| known_outputs.get(&input.previous_output).cloned());
-            if script.is_some() {
+            if let Some(s) = &script {
                 inputs_known += 1;
+                spent_scripts.insert(s.to_bytes());
             }
             prevouts.push(script);
         }
@@ -386,9 +401,17 @@ pub fn build_report(request: &ReportRequest) -> Result<Report, ShorguardError> {
     let matches = MatchSet::new(&disclosures);
     let mut outputs = Vec::with_capacity(pending.len());
     let mut by_level = ByLevel::default();
+    let mut taproot_signals = Vec::with_capacity(pending.len());
     for p in pending {
         let per_output = file.chain_evidence_for(&p.script);
         let c = classify_with(&p.script, &matches, &per_output);
+        taproot_signals.push(
+            c.output_type == OutputType::P2tr
+                && (per_output.own_spend_count.is_some_and(|n| n > 0)
+                    || spent_scripts.contains(&p.script)
+                    || <[u8; 32]>::try_from(&p.script[2..])
+                        .is_ok_and(|program| matches.p2mr.contains(&program))),
+        );
         by_level.add(c.level, p.value_sat);
         outputs.push(OutputReport {
             outpoint: p.outpoint,
@@ -485,7 +508,7 @@ pub fn build_report(request: &ReportRequest) -> Result<Report, ShorguardError> {
         not_counted.push("spend history, unless a source that provides it was used".into());
     }
 
-    Ok(Report {
+    let report = Report {
         schema_version: REPORT_SCHEMA_VERSION.into(),
         tool: ToolInfo {
             name: "shorguard".into(),
@@ -506,7 +529,8 @@ pub fn build_report(request: &ReportRequest) -> Result<Report, ShorguardError> {
         outputs,
         summary: Summary { by_level },
         disclaimer: DISCLAIMER.into(),
-    })
+    };
+    Ok((report, taproot_signals))
 }
 
 fn address_of(script: &[u8], network: Network) -> Option<String> {

@@ -14,6 +14,16 @@ import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 Future<String> classifyJson({required String requestJson}) =>
     RustLib.instance.api.crateApiClassifyJson(requestJson: requestJson);
 
+/// Map a report request given as JSON to the optional wallet-UX display labels and return the
+/// display report as pretty JSON (README, "Wallet-UX display mapping").
+///
+/// Takes the same request as [`classify_json`] and runs the same classification; the display
+/// report's `outputs` are in the same order as the report's. A display level
+/// (`NEEDS_ATTENTION`, `INFORMATIONAL`, `NONE`, `UNDETERMINED`) is not a BIP-362 level and not a
+/// risk score.
+Future<String> displayJson({required String requestJson}) =>
+    RustLib.instance.api.crateApiDisplayJson(requestJson: requestJson);
+
 /// Version of the underlying core crate. A Dart caller can compare it with the `tool.version`
 /// field of a report.
 Future<String> coreVersion() => RustLib.instance.api.crateApiCoreVersion();
